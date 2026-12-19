@@ -67,6 +67,7 @@ class OverlayService : Service() {
         sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
         sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
         whiteText = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
+        OverlayController.moveMode = prefs.getBoolean(KEY_MOVE_MODE, false)
         OverlayController.service = this
     }
 
@@ -270,9 +271,7 @@ class OverlayService : Service() {
     private fun requestOverlayPermission() {
         VisibleClockLog.d("Launching overlay permission settings")
         try {
-            val intent = Intent("android.settings.APPLICATION_OVERLAY_PERMISSION")
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
+            OverlayPermission.openSettings(this)
         } catch (t: Throwable) {
             VisibleClockLog.e("Could not launch overlay permission settings", t)
         }

@@ -3,6 +3,8 @@
 > **Entirely AI-written project.** The code, fixes, tests, workflow, and documentation
 > in this repository were written by an AI agent. See [Disclaimer](#disclaimer) below.
 
+[![Get APK](https://img.shields.io/badge/Get%20APK-Releases-brightgreen?style=for-the-badge)](https://github.com/zianrust/visible-clock/releases)
+
 Visible Clock is a small, offline Android app that draws a clock overlay on top of
 other apps. It shows exactly three lines: the 24-hour time (`15:49`), the uppercase
 weekday abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the
@@ -96,6 +98,21 @@ switch. Android does not add custom tiles automatically: to use it, open Quick
 Settings, choose *Edit tiles* (or the pencil/edit button), and add **Move Mode** from
 the available tiles. Then tap the tile to toggle move mode on and off. The in-app
 switch always works regardless of whether you add the tile.
+
+## Signing certificate
+
+Release APKs are signed with this certificate SHA-256 fingerprint:
+
+```
+77:64:13:06:4E:2E:1F:46:AC:1F:D5:9E:B1:FF:8F:F6:65:B8:7C:BF:C4:58:83:1A:81:12:E7:BA:D8:0D:95:50
+```
+
+The release workflow also prints this fingerprint on every generated release page.
+You can verify a downloaded APK with:
+
+```
+apksigner verify --print-certs app-release.apk
+```
 
 ## Disclaimer
 

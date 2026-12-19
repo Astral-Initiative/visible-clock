@@ -14,6 +14,17 @@ class MainActivity : Activity() {
 
     private val prefs by lazy { Prefs(this) }
 
+    private lateinit var moveSwitch: Switch
+    private var updatingMoveSwitch = false
+
+    private val moveModeUiListener: (Boolean) -> Unit = { enabled ->
+        runOnUiThread {
+            updatingMoveSwitch = true
+            moveSwitch.isChecked = enabled
+            updatingMoveSwitch = false
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -21,15 +32,17 @@ class MainActivity : Activity() {
 
         val start = findViewById<Button>(R.id.btn_start)
         val stop = findViewById<Button>(R.id.btn_stop)
-        val moveSwitch = findViewById<Switch>(R.id.switch_move)
+        val moveSwitchView = findViewById<Switch>(R.id.switch_move)
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
         val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
         val sizeDown = findViewById<Button>(R.id.btn_size_down)
         val sizeUp = findViewById<Button>(R.id.btn_size_up)
 
         val moveMode = prefs.getBoolean(OverlayService.KEY_MOVE_MODE, false)
+        moveSwitch = moveSwitchView
         moveSwitch.isChecked = moveMode
         OverlayController.setMoveModeEnabled(moveMode)
+        OverlayController.addMoveModeListener(moveModeUiListener)
 
         loggingSwitch.isChecked = prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT)
         loggingSwitch.setOnCheckedChangeListener { _, checked ->
@@ -59,6 +72,7 @@ class MainActivity : Activity() {
             }
         }
         moveSwitch.setOnCheckedChangeListener { _, checked ->
+            if (updatingMoveSwitch) return@setOnCheckedChangeListener
             VisibleClockLog.d("Move mode changed to $checked")
             prefs.setBoolean(OverlayService.KEY_MOVE_MODE, checked)
             OverlayController.setMoveModeEnabled(checked)
@@ -94,7 +108,7 @@ class MainActivity : Activity() {
             .setPositiveButton("Open Settings") { _, _ ->
                 VisibleClockLog.d("Opening overlay permission settings")
                 try {
-                    startActivity(Intent("android.settings.APPLICATION_OVERLAY_PERMISSION"))
+                OverlayPermission.openSettings(this)
                 } catch (t: Throwable) {
                     VisibleClockLog.e("Could not open overlay permission settings", t)
                     Toast.makeText(this, "Could not open Settings: ${t.message}", Toast.LENGTH_LONG).show()
@@ -123,6 +137,11 @@ class MainActivity : Activity() {
     private fun updateSizeText(view: TextView) {
         view.text = "${prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP)} x " +
             "${prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP)}"
+    }
+
+    override fun onDestroy() {
+        OverlayController.removeMoveModeListener(moveModeUiListener)
+        super.onDestroy()
     }
 
     companion object {

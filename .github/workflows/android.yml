@@ -83,8 +83,30 @@ jobs:
             exit 1
           fi
 
+      - name: Read signing certificate fingerprint
+        id: cert
+        run: |
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          SDK_DIR=${ANDROID_SDK_ROOT:-$ANDROID_HOME}
+          BUILD_TOOLS_DIR=$(find "$SDK_DIR/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          DIGEST=$("$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK" \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' \
+            | tr '[:lower:]' '[:upper:]')
+          test -n "$DIGEST" || { echo "Could not read signing certificate digest"; exit 1; }
+          echo "sha256=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Signing certificate SHA-256: $DIGEST"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3.0.6
         with:
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-dev') }}
+          make_latest: ${{ !contains(github.ref_name, '-dev') }}
+          body: |
+            Download the signed APK attached to this release.
+
+            **Signing certificate SHA-256**
+            ```
+            ${{ steps.cert.outputs.sha256 }}
+            ```

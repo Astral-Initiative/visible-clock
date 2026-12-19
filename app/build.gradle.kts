@@ -10,8 +10,19 @@ android {
         applicationId = "ai.zianrust.visibleclock"
         minSdk = 33
         targetSdk = 34
+        val appVersion = "0.1.0-dev"
         versionCode = 1
-        versionName = "0.1.0-dev"
+        versionName = appVersion
+        // Optional logging is on by default for *-dev builds, off for stable releases.
+        buildConfigField(
+            "boolean",
+            "DEV_LOGGING_DEFAULT",
+            appVersion.contains("-dev").toString(),
+        )
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // Release signing is opt-in: CI decodes the keystore from secrets and exports

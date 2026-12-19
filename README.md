@@ -64,6 +64,21 @@ over other apps*.
 - Use the **-** and **+** buttons in the app to shrink or grow the overlay by 40 dp
   per press. Position and size are saved locally.
 
+### Logging
+
+The app has an **Enable logging** switch in its settings. It is enabled by default
+when the build's `versionName` ends with `-dev` (for example `0.1.0-dev`) and is off
+by default for stable releases. The setting is remembered between launches. Logs use
+the `VisibleClock` tag and can be read with:
+
+```
+adb logcat -s VisibleClock
+```
+
+They cover permission state, overlay start/stop, window creation failures, and any
+uncaught exception (with stack trace), which is useful for diagnosing install/start
+problems on a device.
+
 ### Quick Settings tile
 
 A **Move Mode** Quick Settings tile is also provided as an alternative to the in-app

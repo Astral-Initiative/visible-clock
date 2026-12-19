@@ -28,7 +28,7 @@ class OverlayService : Service() {
     }
 
     private val layoutInflater: LayoutInflater by lazy {
-        getSystemService(LayoutInflater::class.java)
+        LayoutInflater.from(this)
     }
 
     private val clockHandler = Handler(Looper.getMainLooper())
@@ -50,35 +50,49 @@ class OverlayService : Service() {
 
     private var overlayAdded = false
 
-    init {
-        val stored = prefs
-        sizeWidthDp = stored.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
-        sizeHeightDp = stored.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
-    }
-
-    override fun onBind(intent: Intent?): android.os.IBinder? {
-        return null
-    }
-
     override fun onCreate() {
         super.onCreate()
+        // Prefs must not be touched in the constructor: the Service has no Context yet.
+        VisibleClockLog.configure(prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT))
+        VisibleClockLog.d("OverlayService onCreate")
+        sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
+        sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
         OverlayController.service = this
     }
 
+    override fun onBind(intent: Intent?): android.os.IBinder? = null
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        VisibleClockLog.d("onStartCommand action=${intent?.action}")
         if (intent?.action == ACTION_STOP) {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!Settings.canDrawOverlays(this)) {
+        val canDraw = Settings.canDrawOverlays(this)
+        VisibleClockLog.d("canDrawOverlays=$canDraw")
+        if (!canDraw) {
+            VisibleClockLog.w("Overlay permission not granted; requesting it")
             requestOverlayPermission()
             return START_NOT_STICKY
         }
         if (!overlayAdded) {
-            createOverlay()
+            try {
+                createOverlay()
+                VisibleClockLog.d("Overlay added successfully")
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Failed to add overlay window", t)
+                stopSelf()
+                return START_NOT_STICKY
+            }
         }
-        syncSizeFromPrefs()
-        startClock()
+        try {
+            syncSizeFromPrefs()
+            startClock()
+        } catch (t: Throwable) {
+            VisibleClockLog.e("Failed to start clock loop", t)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         return START_STICKY
     }
 
@@ -198,18 +212,26 @@ class OverlayService : Service() {
     }
 
     private fun requestOverlayPermission() {
-        val intent = Intent("android.settings.APPLICATION_OVERLAY_PERMISSION")
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
+        VisibleClockLog.d("Launching overlay permission settings")
+        try {
+            val intent = Intent("android.settings.APPLICATION_OVERLAY_PERMISSION")
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } catch (t: Throwable) {
+            VisibleClockLog.e("Could not launch overlay permission settings", t)
+        }
     }
 
     override fun onDestroy() {
+        VisibleClockLog.d("OverlayService onDestroy")
         clockHandler.removeCallbacks(clockLoop)
         root?.let { view ->
             runCatching { windowManager.removeView(view) }
+                .onFailure { VisibleClockLog.e("Failed to remove overlay view", it) }
         }
         root = null
         windowParams = null
+        OverlayController.service = null
         super.onDestroy()
     }
 

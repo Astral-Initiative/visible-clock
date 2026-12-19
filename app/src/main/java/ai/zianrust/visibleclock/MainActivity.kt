@@ -1,6 +1,7 @@
 package ai.zianrust.visibleclock
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -16,10 +17,12 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        VisibleClockLog.d("MainActivity onCreate")
 
         val start = findViewById<Button>(R.id.btn_start)
         val stop = findViewById<Button>(R.id.btn_stop)
         val moveSwitch = findViewById<Switch>(R.id.switch_move)
+        val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
         val sizeDown = findViewById<Button>(R.id.btn_size_down)
         val sizeUp = findViewById<Button>(R.id.btn_size_up)
 
@@ -27,15 +30,29 @@ class MainActivity : Activity() {
         moveSwitch.isChecked = moveMode
         OverlayController.setMoveModeEnabled(moveMode)
 
+        loggingSwitch.isChecked = prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT)
+        loggingSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.setBoolean(Prefs.KEY_LOGGING, checked)
+            VisibleClockLog.configure(checked)
+            Toast.makeText(this, "Logging ${if (checked) "enabled" else "disabled"}", Toast.LENGTH_SHORT).show()
+        }
+
         val sizeText = findViewById<TextView>(R.id.tv_size)
         updateSizeText(sizeText)
 
         start.setOnClickListener { onStartClicked() }
         stop.setOnClickListener {
-            stopService(Intent(this, OverlayService::class.java))
-            Toast.makeText(this, "Overlay stopped", Toast.LENGTH_SHORT).show()
+            VisibleClockLog.d("Stop clicked")
+            try {
+                stopService(Intent(this, OverlayService::class.java))
+                Toast.makeText(this, "Overlay stopped", Toast.LENGTH_SHORT).show()
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Failed to stop overlay", t)
+                Toast.makeText(this, "Failed to stop overlay: ${t.message}", Toast.LENGTH_LONG).show()
+            }
         }
         moveSwitch.setOnCheckedChangeListener { _, checked ->
+            VisibleClockLog.d("Move mode changed to $checked")
             OverlayController.setMoveModeEnabled(checked)
         }
         sizeDown.setOnClickListener { changeSize(-DEFAULT_SIZE_STEP_DP) }
@@ -43,14 +60,40 @@ class MainActivity : Activity() {
     }
 
     private fun onStartClicked() {
-        if (!Settings.canDrawOverlays(this)) {
-            // The overlay permission (SYSTEM_ALERT_WINDOW) is a normal permission,
-            // so request the dedicated system settings flow.
-            startActivity(Intent("android.settings.APPLICATION_OVERLAY_PERMISSION"))
-            Toast.makeText(this, "Grant overlay permission in Settings", Toast.LENGTH_SHORT).show()
-        } else {
-            startService(Intent(this, OverlayService::class.java))
+        val canDraw = Settings.canDrawOverlays(this)
+        VisibleClockLog.d("Start clicked; canDrawOverlays=$canDraw")
+        if (!canDraw) {
+            showPermissionDialog()
+            return
         }
+        try {
+            startService(Intent(this, OverlayService::class.java))
+            VisibleClockLog.d("Overlay start requested")
+        } catch (t: Throwable) {
+            VisibleClockLog.e("Failed to start overlay service", t)
+            Toast.makeText(this, "Failed to start overlay: ${t.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showPermissionDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Overlay permission needed")
+            .setMessage(
+                "Visible Clock needs the “Display over other apps” permission to draw " +
+                    "the clock on top of other apps. Open Settings to grant it, then " +
+                    "press Start Overlay again."
+            )
+            .setPositiveButton("Open Settings") { _, _ ->
+                VisibleClockLog.d("Opening overlay permission settings")
+                try {
+                    startActivity(Intent("android.settings.APPLICATION_OVERLAY_PERMISSION"))
+                } catch (t: Throwable) {
+                    VisibleClockLog.e("Could not open overlay permission settings", t)
+                    Toast.makeText(this, "Could not open Settings: ${t.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun changeSize(delta: Int) {
@@ -58,9 +101,14 @@ class MainActivity : Activity() {
             .coerceAtLeast(MIN_SIZE_DP)
         val height = (prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP) + delta)
             .coerceAtLeast(MIN_SIZE_DP)
+        VisibleClockLog.d("Resizing overlay to ${width}x${height} dp")
         prefs.setInt(OverlayService.KEY_SIZE_WIDTH, width)
         prefs.setInt(OverlayService.KEY_SIZE_HEIGHT, height)
-        OverlayController.service?.setSize(width, height)
+        try {
+            OverlayController.service?.setSize(width, height)
+        } catch (t: Throwable) {
+            VisibleClockLog.e("Failed to resize overlay", t)
+        }
         updateSizeText(findViewById(R.id.tv_size))
     }
 

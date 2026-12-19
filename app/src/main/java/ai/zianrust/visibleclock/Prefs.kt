@@ -22,5 +22,6 @@ class Prefs(context: Context) {
 
     companion object {
         const val PREFS_NAME = "visibleclock"
+        const val KEY_LOGGING = "loggingEnabled"
     }
 }

@@ -6,7 +6,9 @@ import android.service.quicksettings.TileService
 class MoveModeTileService : TileService() {
 
     override fun onClick() {
-        OverlayController.setMoveModeEnabled(!OverlayController.moveMode)
+        val enabled = !OverlayController.moveMode
+        VisibleClockLog.d("Move mode tile clicked: $enabled")
+        OverlayController.setMoveModeEnabled(enabled)
         updateTile()
     }
 

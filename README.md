@@ -77,9 +77,11 @@ switch always works regardless of whether you add the tile.
 `.github/workflows/android.yml`:
 
 - `workflow_dispatch`: builds a debug APK and uploads it as a workflow artifact.
-- Pushing a version tag such as `v0.1.0-dev`: builds a release APK and publishes a
-  GitHub Release with the APK attached, so it can be downloaded directly from the
-  release page.
+- Pushing a version tag such as `v0.1.0-dev`: builds a **signed** release APK and
+  publishes a GitHub Release with the APK attached, so it can be downloaded directly
+  from the release page. The release job decodes the `KEYSTORE_BASE64` secret into a
+  temporary keystore and uses the `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD`
+  secrets to sign the APK; the job fails if the APK is unsigned.
 
 Ordinary branch pushes do not create releases. The release job is the only job with
 `contents: write` permission.

@@ -6,10 +6,10 @@ import android.service.quicksettings.TileService
 class MoveModeTileService : TileService() {
 
     override fun onClick() {
-        val enabled = !OverlayController.moveMode
+        val enabled = !Prefs(this).getBoolean(OverlayService.KEY_MOVE_MODE, false)
         VisibleClockLog.d("Move mode tile clicked: $enabled")
-        OverlayController.setMoveModeEnabled(enabled)
         Prefs(this).setBoolean(OverlayService.KEY_MOVE_MODE, enabled)
+        OverlayController.setMoveModeEnabled(enabled)
         updateTile()
     }
 
@@ -20,7 +20,8 @@ class MoveModeTileService : TileService() {
 
     private fun updateTile() {
         val tile = qsTile ?: return
-        tile.state = if (OverlayController.moveMode) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        val enabled = Prefs(this).getBoolean(OverlayService.KEY_MOVE_MODE, OverlayController.moveMode)
+        tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.updateTile()
     }
 }

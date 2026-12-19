@@ -14,7 +14,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import android.widget.Toast
 import java.time.Instant
 import kotlin.math.abs
 
@@ -91,6 +90,11 @@ class OverlayService : Service() {
             return START_NOT_STICKY
         }
         if (!overlayAdded) {
+            if (intent == null && !prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)) {
+                VisibleClockLog.d("Service restarted with auto-restore off; not recreating overlay")
+                stopSelf()
+                return START_NOT_STICKY
+            }
             try {
                 createOverlay()
                 VisibleClockLog.d("Overlay added successfully")
@@ -189,8 +193,7 @@ class OverlayService : Service() {
         if (now - lastTapTime < DOUBLE_TAP_MS) {
             lastTapTime = 0L
             VisibleClockLog.d("Double tap on overlay: turning move mode off")
-            Toast.makeText(applicationContext, "Move mode off", Toast.LENGTH_SHORT).show()
-            OverlayController.setMoveModeEnabled(false)
+            OverlayController.setMoveModeEnabled(false, fromOverlay = true)
             prefs.setBoolean(KEY_MOVE_MODE, false)
         } else {
             lastTapTime = now
@@ -271,7 +274,7 @@ class OverlayService : Service() {
     }
 
     private fun ensureOverlayAttached() {
-        if (!overlayAdded || !autoRestore) return
+        if (!overlayAdded || !prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)) return
         val view = root ?: return
         val params = windowParams ?: return
         if (view.isAttachedToWindow || view.parent != null) {

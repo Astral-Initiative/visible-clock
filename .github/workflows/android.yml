@@ -115,6 +115,25 @@ jobs:
           echo "sha256=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "Signing certificate SHA-256: $DIGEST"
 
+          VERSION=${GITHUB_REF_NAME#v}
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "No changelog section for $VERSION; using Unreleased"
+            awk '
+              index($0, "## [Unreleased]") == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > release-notes.md
+          fi
+          {
+            cat release-notes.md
+            printf '\n**Signing certificate SHA-256**\n```\n%s\n```\n' "$DIGEST"
+          } > release-body.md
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3.0.6
         with:
@@ -122,10 +141,4 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-dev') }}
           make_latest: ${{ !contains(github.ref_name, '-dev') }}
-          body: |
-            Download the signed APK attached to this release.
-
-            **Signing certificate SHA-256**
-            ```
-            ${{ steps.cert.outputs.sha256 }}
-            ```
+          body_path: release-body.md

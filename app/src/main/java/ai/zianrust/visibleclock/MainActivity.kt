@@ -17,7 +17,7 @@ class MainActivity : Activity() {
     private lateinit var moveSwitch: Switch
     private var updatingMoveSwitch = false
 
-    private val moveModeUiListener: (Boolean) -> Unit = { enabled ->
+    private val moveModeUiListener: (Boolean, Boolean) -> Unit = { enabled, _ ->
         runOnUiThread {
             updatingMoveSwitch = true
             moveSwitch.isChecked = enabled

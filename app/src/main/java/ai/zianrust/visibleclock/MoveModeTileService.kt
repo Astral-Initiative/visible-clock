@@ -9,6 +9,7 @@ class MoveModeTileService : TileService() {
         val enabled = !OverlayController.moveMode
         VisibleClockLog.d("Move mode tile clicked: $enabled")
         OverlayController.setMoveModeEnabled(enabled)
+        Prefs(this).setBoolean(OverlayService.KEY_MOVE_MODE, enabled)
         updateTile()
     }
 

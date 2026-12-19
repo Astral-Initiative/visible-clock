@@ -3,8 +3,8 @@
 Visible Clock is a small, offline Android app that draws a clock overlay on top of
 other apps. It shows exactly three lines: the 24-hour time (`15:49`), the uppercase
 weekday abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the
-system font and is larger than the weekday and date; the text is black on a
-transparent background.
+system font and is larger than the weekday and date. Text is black on a transparent
+background by default, with a toggle for white text in dark mode.
 
 ## Requirements
 
@@ -49,20 +49,28 @@ last position is remembered and restored the next time you start it.
 ### Overlay permission
 
 Drawing over other apps requires the `SYSTEM_ALERT_WINDOW` special-app permission.
-Pressing **Start Overlay** without it opens the standard Android settings screen for
-overlay permission. Grant the permission for Visible Clock and return to the app, then
-press **Start Overlay** again. If you deny it, the overlay will not be shown; you can
-grant it later under *Settings → Apps → Visible Clock → Special app access → Display
-over other apps*.
+Pressing **Start Overlay** without it shows a short explanation and opens the standard
+Android settings screen for overlay permission. Grant the permission for Visible
+Clock and return to the app, then press **Start Overlay** again. If you deny it, the
+overlay will not be shown; you can grant it later under *Settings → Apps → Visible
+Clock → Special app access → Display over other apps*.
 
 ### Move mode and resizing
 
 - In normal mode the overlay has `FLAG_NOT_TOUCHABLE`: clicks and touches pass
-  through to the app underneath.
-- Enable **Move Mode** with the switch in the app to make the overlay accept touches,
-  then drag it to a new position. Disable the switch to restore touch-through.
+  through to the app underneath. The window is also `FLAG_NOT_FOCUSABLE`, so the
+  soft keyboard and system navigation gestures keep working in the app below.
+- Enable **Move Mode** with the switch in the app (or the Quick Settings tile) to
+  make the overlay accept touches, then drag it to a new position.
+- **Double-tap the overlay in Move Mode to turn Move Mode off** — no need to reopen
+  the app. You can also disable it with the in-app switch or the tile.
 - Use the **-** and **+** buttons in the app to shrink or grow the overlay by 40 dp
-  per press. Position and size are saved locally.
+  per press. Position, size, and move-mode state are saved locally.
+
+### Text color
+
+The **White text (for dark mode)** switch changes the overlay's text color from
+black to white. The setting is remembered between launches.
 
 ### Logging
 
@@ -75,9 +83,8 @@ the `VisibleClock` tag and can be read with:
 adb logcat -s VisibleClock
 ```
 
-They cover permission state, overlay start/stop, window creation failures, and any
-uncaught exception (with stack trace), which is useful for diagnosing install/start
-problems on a device.
+They cover permission state, overlay start/stop, window creation failures, taps in
+move mode, and any uncaught exception (with stack trace).
 
 ### Quick Settings tile
 

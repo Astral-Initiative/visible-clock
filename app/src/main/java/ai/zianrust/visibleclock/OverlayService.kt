@@ -2,9 +2,11 @@ package ai.zianrust.visibleclock
 
 import android.app.Service
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -12,7 +14,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.Toast
 import java.time.Instant
+import kotlin.math.abs
 
 class OverlayService : Service() {
 
@@ -42,6 +46,11 @@ class OverlayService : Service() {
     private var dragging = false
     private var lastX = 0
     private var lastY = 0
+    private var downX = 0
+    private var downY = 0
+    private var lastTapTime = 0L
+
+    private var whiteText = false
 
     private var sizeWidthDp = DEFAULT_WIDTH_DP
     private var sizeHeightDp = DEFAULT_HEIGHT_DP
@@ -57,6 +66,7 @@ class OverlayService : Service() {
         VisibleClockLog.d("OverlayService onCreate")
         sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
         sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
+        whiteText = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
         OverlayController.service = this
     }
 
@@ -96,6 +106,12 @@ class OverlayService : Service() {
         return START_STICKY
     }
 
+    // Never take input focus (so the soft keyboard works) and let touches outside
+    // the overlay reach the underlying app / system gesture areas.
+    private val baseFlags: Int
+        get() = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+
     private fun createOverlay(): Boolean {
         val view = layoutInflater.inflate(R.layout.overlay_view, null)
         root = view.findViewById(R.id.overlay_root)
@@ -103,6 +119,7 @@ class OverlayService : Service() {
         weekdayView = view.findViewById(R.id.overlay_weekday)
         dateView = view.findViewById(R.id.overlay_date)
         root?.setOnTouchListener { v, event -> onTouch(event) }
+        applyTextColor()
 
         val params = WindowManager.LayoutParams()
         params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -112,8 +129,9 @@ class OverlayService : Service() {
         params.height = dpToPx(sizeHeightDp)
         params.x = prefs.getInt(KEY_POS_X, 0)
         params.y = prefs.getInt(KEY_POS_Y, 0)
+        params.flags = baseFlags
         if (!OverlayController.moveMode) {
-            params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         }
         windowParams = params
         root?.let { it.layoutParams = params }
@@ -129,6 +147,8 @@ class OverlayService : Service() {
                 dragging = true
                 lastX = event.x.toInt()
                 lastY = event.y.toInt()
+                downX = lastX
+                downY = lastY
                 true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -145,10 +165,31 @@ class OverlayService : Service() {
                 if (dragging) {
                     dragging = false
                     persistPosition()
+                    if (event.action == MotionEvent.ACTION_UP &&
+                        abs(event.x - downX) < TAP_SLOP_PX.toFloat() &&
+                        abs(event.y - downY) < TAP_SLOP_PX.toFloat()
+                    ) {
+                        handleTap()
+                    }
                 }
                 true
             }
             else -> false
+        }
+    }
+
+    private fun handleTap() {
+        if (!OverlayController.moveMode) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastTapTime < DOUBLE_TAP_MS) {
+            lastTapTime = 0L
+            VisibleClockLog.d("Double tap on overlay: turning move mode off")
+            OverlayController.setMoveModeEnabled(false)
+            prefs.setBoolean(KEY_MOVE_MODE, false)
+            Toast.makeText(this, "Move mode off", Toast.LENGTH_SHORT).show()
+        } else {
+            lastTapTime = now
+            VisibleClockLog.d("Tap in move mode: double-tap to exit move mode")
         }
     }
 
@@ -168,13 +209,14 @@ class OverlayService : Service() {
 
     fun setMoveMode(enabled: Boolean) {
         OverlayController.moveMode = enabled
+        lastTapTime = 0L
         val params = windowParams ?: return
-        if (enabled) {
-            params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
-        } else {
+        params.flags = baseFlags
+        if (!enabled) {
             params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         }
         root?.let { windowManager.updateViewLayout(it, params) }
+        VisibleClockLog.d("Move mode set to $enabled")
     }
 
     fun setSize(widthDp: Int, heightDp: Int) {
@@ -192,6 +234,20 @@ class OverlayService : Service() {
         val stored = prefs
         sizeWidthDp = stored.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
         sizeHeightDp = stored.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
+    }
+
+    private fun applyTextColor() {
+        val color = if (whiteText) Color.WHITE else Color.BLACK
+        timeView?.setTextColor(color)
+        weekdayView?.setTextColor(color)
+        dateView?.setTextColor(color)
+    }
+
+    fun setTextColor(white: Boolean) {
+        whiteText = white
+        prefs.setBoolean(Prefs.KEY_WHITE_TEXT, white)
+        applyTextColor()
+        VisibleClockLog.d("Text color set to ${if (white) "white" else "black"}")
     }
 
     private fun updateClockViews() {
@@ -246,5 +302,8 @@ class OverlayService : Service() {
 
         const val DEFAULT_WIDTH_DP = 320
         const val DEFAULT_HEIGHT_DP = 180
+
+        private const val TAP_SLOP_PX = 12
+        private const val DOUBLE_TAP_MS = 500L
     }
 }

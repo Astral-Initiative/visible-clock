@@ -23,6 +23,7 @@ class MainActivity : Activity() {
         val stop = findViewById<Button>(R.id.btn_stop)
         val moveSwitch = findViewById<Switch>(R.id.switch_move)
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
+        val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
         val sizeDown = findViewById<Button>(R.id.btn_size_down)
         val sizeUp = findViewById<Button>(R.id.btn_size_up)
 
@@ -35,6 +36,12 @@ class MainActivity : Activity() {
             prefs.setBoolean(Prefs.KEY_LOGGING, checked)
             VisibleClockLog.configure(checked)
             Toast.makeText(this, "Logging ${if (checked) "enabled" else "disabled"}", Toast.LENGTH_SHORT).show()
+        }
+
+        whiteSwitch.isChecked = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
+        whiteSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.setBoolean(Prefs.KEY_WHITE_TEXT, checked)
+            OverlayController.service?.setTextColor(checked)
         }
 
         val sizeText = findViewById<TextView>(R.id.tv_size)
@@ -53,6 +60,7 @@ class MainActivity : Activity() {
         }
         moveSwitch.setOnCheckedChangeListener { _, checked ->
             VisibleClockLog.d("Move mode changed to $checked")
+            prefs.setBoolean(OverlayService.KEY_MOVE_MODE, checked)
             OverlayController.setMoveModeEnabled(checked)
         }
         sizeDown.setOnClickListener { changeSize(-DEFAULT_SIZE_STEP_DP) }

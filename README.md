@@ -1,5 +1,8 @@
 # Visible Clock
 
+> **Entirely AI-written project.** The code, fixes, tests, workflow, and documentation
+> in this repository were written by an AI agent. See [Disclaimer](#disclaimer) below.
+
 Visible Clock is a small, offline Android app that draws a clock overlay on top of
 other apps. It shows exactly three lines: the 24-hour time (`15:49`), the uppercase
 weekday abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the
@@ -93,6 +96,15 @@ switch. Android does not add custom tiles automatically: to use it, open Quick
 Settings, choose *Edit tiles* (or the pencil/edit button), and add **Move Mode** from
 the available tiles. Then tap the tile to toggle move mode on and off. The in-app
 switch always works regardless of whether you add the tile.
+
+## Disclaimer
+
+This project — including the original implementation and subsequent fixes — was
+written entirely by an AI agent. It is provided as-is, without warranty of any kind.
+The repository owner has not independently verified every change and shall not be
+held responsible for anything resulting from its use, including but not limited to
+data loss, device issues, security problems, or other damages. Use it at your own
+risk.
 
 ## Continuous integration
 

@@ -71,7 +71,8 @@ Clock → Special app access → Display over other apps*.
 - Enable **Move Mode** with the switch in the app (or the Quick Settings tile) to
   make the overlay accept touches, then drag it to a new position.
 - **Double-tap the overlay in Move Mode to turn Move Mode off** — no need to reopen
-  the app. You can also disable it with the in-app switch or the tile.
+  the app. A brief on-screen message confirms it, even when the app is in the
+  background. You can also disable it with the in-app switch or the tile.
 - Use the **-** and **+** buttons in the app to shrink or grow the overlay by 40 dp
   per press. Position, size, and move-mode state are saved locally.
 

@@ -61,6 +61,16 @@ class OverlayService : Service() {
 
     private var overlayAdded = false
 
+    private var messageView: View? = null
+    private val messageHandler = Handler(Looper.getMainLooper())
+    private val removeMessage = Runnable {
+        messageView?.let { view ->
+            runCatching { windowManager.removeView(view) }
+                .onFailure { VisibleClockLog.e("Failed to remove overlay message", it) }
+        }
+        messageView = null
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Prefs must not be touched in the constructor: the Service has no Context yet.
@@ -187,14 +197,45 @@ class OverlayService : Service() {
         }
     }
 
+    private fun showOverlayMessage(text: String) {
+        messageHandler.removeCallbacks(removeMessage)
+        messageView?.let { view ->
+            runCatching { windowManager.removeView(view) }
+        }
+        messageView = null
+        val view = TextView(applicationContext)
+        view.text = text
+        view.textSize = 14f
+        view.setTextColor(if (whiteText) Color.WHITE else Color.BLACK)
+        view.setBackgroundColor(if (whiteText) 0xAA000000.toInt() else 0xAAFFFFFF.toInt())
+        view.setPadding(dpToPx(16), dpToPx(8), dpToPx(16), dpToPx(8))
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT,
+        )
+        params.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        params.y = dpToPx(72)
+        try {
+            windowManager.addView(view, params)
+            messageView = view
+            messageHandler.postDelayed(removeMessage, 1500)
+        } catch (t: Throwable) {
+            VisibleClockLog.e("Could not show overlay message", t)
+        }
+    }
+
     private fun handleTap() {
         if (!OverlayController.moveMode) return
         val now = SystemClock.uptimeMillis()
         if (now - lastTapTime < DOUBLE_TAP_MS) {
             lastTapTime = 0L
             VisibleClockLog.d("Double tap on overlay: turning move mode off")
+            showOverlayMessage("Move mode off")
             OverlayController.setMoveModeEnabled(false, fromOverlay = true)
-            prefs.setBoolean(KEY_MOVE_MODE, false)
         } else {
             lastTapTime = now
             VisibleClockLog.d("Tap in move mode: double-tap to exit move mode")
@@ -318,6 +359,11 @@ class OverlayService : Service() {
     override fun onDestroy() {
         VisibleClockLog.d("OverlayService onDestroy")
         clockHandler.removeCallbacks(clockLoop)
+        messageHandler.removeCallbacks(removeMessage)
+        messageView?.let { view ->
+            runCatching { windowManager.removeView(view) }
+        }
+        messageView = null
         root?.let { view ->
             runCatching { windowManager.removeView(view) }
                 .onFailure { VisibleClockLog.e("Failed to remove overlay view", it) }

@@ -5,38 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.9-dev] - 2026-12-19
+
+### Fixed
+
+- Double-tapping the overlay to exit move mode now shows a brief on-screen message even when the app is in the background, and the Quick Settings tile turns off immediately because the preference is saved before the tile is refreshed.
+
 ## [0.1.8-dev] - 2026-12-19
 
 ### Added
 
-- `CHANGELOG.md` following Keep a Changelog 1.1.0. Release workflows now read the
-  matching changelog section and publish it, together with the signing fingerprint,
-  as the GitHub Release body.
+- `CHANGELOG.md` following Keep a Changelog 1.1.0. Release workflows now read the matching changelog section and publish it, together with the signing fingerprint, as the GitHub Release body.
 
 ### Fixed
 
-- The "Restore overlay after secure apps" setting is now read directly from saved
-  preferences and also prevents overlay recreation after a service restart.
-- The Quick Settings tile reads its state from saved preferences, and a state
-  refresh is requested whenever move mode changes from the app or the overlay.
-- Double-tapping the overlay to exit move mode now reliably shows the "Move mode
-  off" toast.
+- The "Restore overlay after secure apps" setting is now read directly from saved preferences and also prevents overlay recreation after a service restart.
+- The Quick Settings tile reads its state from saved preferences, and a state refresh is requested whenever move mode changes from the app or the overlay.
+- Double-tapping the overlay to exit move mode now reliably shows the "Move mode off" toast.
 
 ## [Unreleased]
 
 ### Deprecated
 
-- The current toolchain (Gradle 9.8.2 with AGP 9.5.3) emits a deprecation warning
-  because AGP internally calls `Configuration.setVisible(boolean)`, which is
-  scheduled for removal in Gradle 11. A future update will move to the latest
-  **stable** Gradle/AGP versions only; no preview releases will be used.
+- The current toolchain (Gradle 9.8.2 with AGP 9.5.3) emits a deprecation warning because AGP internally calls `Configuration.setVisible(boolean)`, which is scheduled for removal in Gradle 11. A future update will move to the latest **stable** Gradle/AGP versions only; no preview releases will be used.
 
 ## [0.1.7-dev] - 2026-12-19
 
 ### Added
 
-- "Restore overlay after secure apps" switch, enabled by default, to control
-  automatic re-adding of the overlay window after the system hides it.
+- "Restore overlay after secure apps" switch, enabled by default, to control automatic re-adding of the overlay window after the system hides it.
 
 ### Fixed
 
@@ -47,13 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Vector icon and `exported="true"` for the Quick Settings tile service so the
-  Move Mode tile can be found and bound by the system.
+- Vector icon and `exported="true"` for the Quick Settings tile service so the Move Mode tile can be found and bound by the system.
 
 ### Fixed
 
-- Release fingerprint extraction now prints diagnostic output, parses the
-  `SHA-256` digest case-insensitively, and falls back to `keytool`.
+- Release fingerprint extraction now prints diagnostic output, parses the `SHA-256` digest case-insensitively, and falls back to `keytool`.
 - Corrected the signing certificate SHA-256 printed in the README.
 
 ## [0.1.5-dev] - 2026-12-19
@@ -69,8 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Overlay permission dialog uses `ACTION_MANAGE_OVERLAY_PERMISSION` with a package
-  URI and falls back to app-details/general settings.
+- Overlay permission dialog uses `ACTION_MANAGE_OVERLAY_PERMISSION` with a package URI and falls back to app-details/general settings.
 - The in-app Move Mode switch updates live when move mode changes elsewhere.
 
 ## [0.1.4-dev] - 2026-12-19
@@ -78,14 +72,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - "White text (for dark mode)" switch for the overlay.
-- Optional logging switch, enabled by default for `-dev` builds, with uncaught
-  exception logging.
+- Optional logging switch, enabled by default for `-dev` builds, with uncaught exception logging.
 - AI-authorship banner and disclaimer in the README.
 
 ### Fixed
 
-- Overlay window is non-focusable and non-modal, restoring soft-keyboard input and
-  system gestures in apps below it.
+- Overlay window is non-focusable and non-modal, restoring soft-keyboard input and system gestures in apps below it.
 - Double-tapping the overlay exits move mode without reopening the app.
 
 ## [0.1.3-dev] - 2026-12-19
@@ -97,15 +89,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Crash on overlay start caused by reading preferences before the Service had a
-  Context.
+- Crash on overlay start caused by reading preferences before the Service had a Context.
 
 ## [0.1.2-dev] - 2026-12-19
 
 ### Added
 
-- CI signing of the release APK using repository secrets (`KEYSTORE_BASE64`,
-  `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`).
+- CI signing of the release APK using repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`).
 
 ## [0.1.1-dev] - 2026-12-19
 
@@ -117,6 +107,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial Visible Clock app: three-line overlay clock, start/stop controls, move
-  mode, size controls, settings persistence, unit tests, README, and GitHub Actions
-  workflow for debug artifacts and tagged releases.
+- Initial Visible Clock app: three-line overlay clock, start/stop controls, move mode, size controls, settings persistence, unit tests, README, and GitHub Actions workflow for debug artifacts and tagged releases.

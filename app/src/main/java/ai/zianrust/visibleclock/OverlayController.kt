@@ -3,7 +3,6 @@ package ai.zianrust.visibleclock
 import android.content.ComponentName
 import android.content.Context
 import android.service.quicksettings.TileService
-import android.widget.Toast
 
 object OverlayController {
 
@@ -23,16 +22,13 @@ object OverlayController {
 
     fun setMoveModeEnabled(enabled: Boolean, fromOverlay: Boolean = false) {
         moveMode = enabled
+        // Persist first: the tile refresh reads this value back from preferences.
+        appContext?.let { Prefs(it).setBoolean(OverlayService.KEY_MOVE_MODE, enabled) }
         service?.setMoveMode(enabled)
         refreshTile()
         moveModeListeners.toList().forEach { listener ->
             runCatching { listener(enabled, fromOverlay) }
                 .onFailure { VisibleClockLog.e("Move mode UI listener failed", it) }
-        }
-        if (fromOverlay && !enabled) {
-            appContext?.let {
-                Toast.makeText(it, "Move mode off", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 

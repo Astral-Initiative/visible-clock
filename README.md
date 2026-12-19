@@ -1,0 +1,85 @@
+# Visible Clock
+
+Visible Clock is a small, offline Android app that draws a clock overlay on top of
+other apps. It shows exactly three lines: the 24-hour time (`15:49`), the uppercase
+weekday abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the
+system font and is larger than the weekday and date; the text is black on a
+transparent background.
+
+## Requirements
+
+- Android 13 (API 33) or newer
+- JDK 17+ and Android SDK (compileSdk 36, build-tools) for command-line builds
+
+## Setup and build
+
+1. Open the repository in Android Studio, or build from the command line.
+2. Point Gradle at your Android SDK, either with the `ANDROID_HOME` environment
+   variable or by creating a `local.properties` file in the project root, e.g.:
+
+   ```properties
+   sdk.dir=/path/to/Android/Sdk
+   ```
+
+   On Windows, use forward slashes (or escaped backslashes), for example
+   `sdk.dir=E:/Android/Sdk`. `local.properties` is gitignored and is not committed.
+
+Then build and test with the Gradle wrapper:
+
+```
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+./gradlew :app:testDebugUnitTest
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/` and the release APK to
+`app/build/outputs/apk/release/`. Dependencies are fetched from Google Maven and
+Maven Central on the first build; afterwards the app itself needs no internet
+access and declares no `INTERNET` permission.
+
+## Using the app
+
+### Starting and stopping
+
+Open the app and press **Start Overlay**. The overlay is *not* started automatically
+after a reboot — it only appears when you start it from the app. Press **Stop Overlay**
+in the app to remove it. The overlay is placed at the top right in portrait, and its
+last position is remembered and restored the next time you start it.
+
+### Overlay permission
+
+Drawing over other apps requires the `SYSTEM_ALERT_WINDOW` special-app permission.
+Pressing **Start Overlay** without it opens the standard Android settings screen for
+overlay permission. Grant the permission for Visible Clock and return to the app, then
+press **Start Overlay** again. If you deny it, the overlay will not be shown; you can
+grant it later under *Settings → Apps → Visible Clock → Special app access → Display
+over other apps*.
+
+### Move mode and resizing
+
+- In normal mode the overlay has `FLAG_NOT_TOUCHABLE`: clicks and touches pass
+  through to the app underneath.
+- Enable **Move Mode** with the switch in the app to make the overlay accept touches,
+  then drag it to a new position. Disable the switch to restore touch-through.
+- Use the **-** and **+** buttons in the app to shrink or grow the overlay by 40 dp
+  per press. Position and size are saved locally.
+
+### Quick Settings tile
+
+A **Move Mode** Quick Settings tile is also provided as an alternative to the in-app
+switch. Android does not add custom tiles automatically: to use it, open Quick
+Settings, choose *Edit tiles* (or the pencil/edit button), and add **Move Mode** from
+the available tiles. Then tap the tile to toggle move mode on and off. The in-app
+switch always works regardless of whether you add the tile.
+
+## Continuous integration
+
+`.github/workflows/android.yml`:
+
+- `workflow_dispatch`: builds a debug APK and uploads it as a workflow artifact.
+- Pushing a version tag such as `v0.1.0-dev`: builds a release APK and publishes a
+  GitHub Release with the APK attached, so it can be downloaded directly from the
+  release page.
+
+Ordinary branch pushes do not create releases. The release job is the only job with
+`contents: write` permission.

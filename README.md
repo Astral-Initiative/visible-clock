@@ -104,7 +104,7 @@ switch always works regardless of whether you add the tile.
 Release APKs are signed with this certificate SHA-256 fingerprint:
 
 ```
-77:64:13:06:4E:2E:1F:46:AC:1F:D5:9E:B1:FF:8F:F6:65:B8:7C:BF:C4:58:83:1A:81:12:E7:BA:D8:0D:95:50
+77:64:13:06:4E:2E:1F:46:AC:1F:D5:9E:B1:FF:8F:F6:65:B8:7C:BF:C4:58:83:1A:81:12:E7:BA:D8:0D:95:5C
 ```
 
 The release workflow also prints this fingerprint on every generated release page.

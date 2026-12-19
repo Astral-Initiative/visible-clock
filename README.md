@@ -96,7 +96,7 @@ move mode, and any uncaught exception (with stack trace).
 A **Move Mode** Quick Settings tile is also provided as an alternative to the in-app
 switch. Android does not add custom tiles automatically: to use it, open Quick
 Settings, choose *Edit tiles* (or the pencil/edit button), and add **Move Mode** from
-the available tiles. Then tap the tile to toggle move mode on and off. The in-app
+the available tiles (you can use the search field). Then tap the tile to toggle move mode on and off. The in-app
 switch always works regardless of whether you add the tile.
 
 ## Signing certificate

@@ -22,7 +22,8 @@
 
         <service
             android:name=".MoveModeTileService"
-            android:exported="false"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_move"
             android:label="Move Mode"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

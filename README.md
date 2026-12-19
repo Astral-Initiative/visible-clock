@@ -49,7 +49,10 @@ access and declares no `INTERNET` permission.
 Open the app and press **Start Overlay**. The overlay is *not* started automatically
 after a reboot — it only appears when you start it from the app. Press **Stop Overlay**
 in the app to remove it. The overlay is placed at the top right in portrait, and its
-last position is remembered and restored the next time you start it.
+last position is remembered and restored the next time you start it. If the system
+temporarily hides the overlay for a secure app (for example a banking app), it can be
+automatically re-added when you leave that app. This is controlled by the
+**Restore overlay after secure apps** switch (enabled by default).
 
 ### Overlay permission
 
@@ -97,7 +100,8 @@ A **Move Mode** Quick Settings tile is also provided as an alternative to the in
 switch. Android does not add custom tiles automatically: to use it, open Quick
 Settings, choose *Edit tiles* (or the pencil/edit button), and add **Move Mode** from
 the available tiles (you can use the search field). Then tap the tile to toggle move mode on and off. The in-app
-switch always works regardless of whether you add the tile.
+switch always works regardless of whether you add the tile. The tile state also
+follows changes made from the app or by double-tapping the overlay.
 
 ## Signing certificate
 

@@ -6,6 +6,7 @@ class VisibleClockApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        OverlayController.appContext = applicationContext
         VisibleClockLog.configure(
             Prefs(this).getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT),
         )

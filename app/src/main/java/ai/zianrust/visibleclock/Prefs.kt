@@ -24,5 +24,6 @@ class Prefs(context: Context) {
         const val PREFS_NAME = "visibleclock"
         const val KEY_LOGGING = "loggingEnabled"
         const val KEY_WHITE_TEXT = "whiteText"
+        const val KEY_AUTO_RESTORE = "autoRestore"
     }
 }

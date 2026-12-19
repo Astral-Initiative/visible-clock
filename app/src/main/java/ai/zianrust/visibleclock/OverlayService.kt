@@ -38,6 +38,7 @@ class OverlayService : Service() {
     private val clockHandler = Handler(Looper.getMainLooper())
     private val clockLoop = object : Runnable {
         override fun run() {
+            ensureOverlayAttached()
             updateClockViews()
             clockHandler.postDelayed(this, 1000)
         }
@@ -51,6 +52,8 @@ class OverlayService : Service() {
     private var lastTapTime = 0L
 
     private var whiteText = false
+    private var autoRestore = true
+    private var attachBlockedLogged = false
 
     private var sizeWidthDp = DEFAULT_WIDTH_DP
     private var sizeHeightDp = DEFAULT_HEIGHT_DP
@@ -67,6 +70,7 @@ class OverlayService : Service() {
         sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
         sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
         whiteText = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
+        autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         OverlayController.moveMode = prefs.getBoolean(KEY_MOVE_MODE, false)
         OverlayController.service = this
     }
@@ -185,9 +189,9 @@ class OverlayService : Service() {
         if (now - lastTapTime < DOUBLE_TAP_MS) {
             lastTapTime = 0L
             VisibleClockLog.d("Double tap on overlay: turning move mode off")
+            Toast.makeText(applicationContext, "Move mode off", Toast.LENGTH_SHORT).show()
             OverlayController.setMoveModeEnabled(false)
             prefs.setBoolean(KEY_MOVE_MODE, false)
-            Toast.makeText(this, "Move mode off", Toast.LENGTH_SHORT).show()
         } else {
             lastTapTime = now
             VisibleClockLog.d("Tap in move mode: double-tap to exit move mode")
@@ -237,6 +241,14 @@ class OverlayService : Service() {
         sizeHeightDp = stored.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
     }
 
+    fun setAutoRestore(enabled: Boolean) {
+        autoRestore = enabled
+        prefs.setBoolean(Prefs.KEY_AUTO_RESTORE, enabled)
+        attachBlockedLogged = false
+        VisibleClockLog.d("Auto-restore set to $enabled")
+        if (enabled) ensureOverlayAttached()
+    }
+
     private fun applyTextColor() {
         val color = if (whiteText) Color.WHITE else Color.BLACK
         timeView?.setTextColor(color)
@@ -256,6 +268,29 @@ class OverlayService : Service() {
         timeView?.text = ClockFormat.clockTime(now)
         weekdayView?.text = ClockFormat.weekdayAbbr(now)
         dateView?.text = ClockFormat.dateLine(now)
+    }
+
+    private fun ensureOverlayAttached() {
+        if (!overlayAdded || !autoRestore) return
+        val view = root ?: return
+        val params = windowParams ?: return
+        if (view.isAttachedToWindow || view.parent != null) {
+            attachBlockedLogged = false
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) return
+        try {
+            windowManager.addView(view, params)
+            attachBlockedLogged = false
+            VisibleClockLog.d("Overlay view re-attached after being hidden")
+        } catch (t: Throwable) {
+            // Some apps (e.g. secure banking screens) temporarily hide overlays.
+            // Retry on the next tick; log only once per blocked period.
+            if (!attachBlockedLogged) {
+                VisibleClockLog.w("Overlay re-attach blocked: ${t.message}")
+                attachBlockedLogged = true
+            }
+        }
     }
 
     private fun startClock() {

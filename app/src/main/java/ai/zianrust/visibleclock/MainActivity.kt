@@ -35,6 +35,7 @@ class MainActivity : Activity() {
         val moveSwitchView = findViewById<Switch>(R.id.switch_move)
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
         val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
+        val restoreSwitch = findViewById<Switch>(R.id.switch_restore)
         val sizeDown = findViewById<Button>(R.id.btn_size_down)
         val sizeUp = findViewById<Button>(R.id.btn_size_up)
 
@@ -55,6 +56,12 @@ class MainActivity : Activity() {
         whiteSwitch.setOnCheckedChangeListener { _, checked ->
             prefs.setBoolean(Prefs.KEY_WHITE_TEXT, checked)
             OverlayController.service?.setTextColor(checked)
+        }
+
+        restoreSwitch.isChecked = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
+        restoreSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.setBoolean(Prefs.KEY_AUTO_RESTORE, checked)
+            OverlayController.service?.setAutoRestore(checked)
         }
 
         val sizeText = findViewById<TextView>(R.id.tv_size)

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0-dev] - 2026-12-20
+
+### Added
+
+- Dependency upgrades: Bouncy Castle 1.85, Kotlin 2.4.20-Beta1, Guava 33.7.2-android, jose4j 0.9.6, JDOM2 2.0.6.1, Commons Lang 3.18.0, Apache HttpClient 4.5.13
+- All critical and high severity Dependabot alerts resolved
+- Debug and release builds verified with `./gradlew`
+- All 7 unit tests passing
+- Gradle/AGP deprecation documented (no preview versions used)
+
 ## [0.1.9-dev] - 2026-12-19
 
 ### Fixed

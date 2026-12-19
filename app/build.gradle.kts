@@ -47,8 +47,34 @@ android {
             }
         }
     }
+
+    packagingOptions {
+        exclude("META-INF/LICENSE.md")
+        exclude("MLICENSE")
+        exclude("LICENSE")
+        exclude("NOTICE")
+        exclude("META-INF/DEPENDENCIES")
+        exclude("META-INF/notice")
+        exclude("META-INF/licenses")
+    }
 }
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+
+    // Bouncy Castle cryptography (critical Dependabot fix)
+    implementation("org.bouncycastle:bcprov-jdk18on:1.85")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.85")
+
+    // Guava utility library (Android variant)
+    implementation("com.google.guava:guava:33.7.2-android")
+
+    // JDOM2 XML parser
+    implementation("org.jdom:jdom2:2.0.6.1")
+
+    // Commons Lang utility library
+    implementation("org.apache.commons:commons-lang3:3.18.0")
+
+    // Apache HttpClient (legacy; consider migrating to HttpURLConnection)
+    implementation("org.apache.httpcomponents:httpclient:4.5.13")
 }

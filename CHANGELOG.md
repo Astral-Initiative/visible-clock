@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The overlay now starts automatically after a reboot (or a quick-boot/power-on broadcast on some devices) if it was running when the device restarted. It is only restored while the "Display over other apps" permission is still granted; pressing **Stop Overlay** clears the saved state so it stays off after the next reboot.
+
 ### Deprecated
 
 - The current toolchain (Gradle 9.8.2 with AGP 9.5.3) emits a deprecation warning because AGP internally calls `Configuration.setVisible(boolean)`, which is scheduled for removal in Gradle 11. A future update will move to the latest **stable** Gradle/AGP versions only; no preview releases will be used.

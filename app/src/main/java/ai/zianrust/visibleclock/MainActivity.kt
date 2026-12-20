@@ -70,6 +70,8 @@ class MainActivity : Activity() {
         start.setOnClickListener { onStartClicked() }
         stop.setOnClickListener {
             VisibleClockLog.d("Stop clicked")
+            // An explicit stop must survive reboots: do not restore the overlay.
+            prefs.setBooleanNow(Prefs.KEY_WAS_RUNNING, false)
             try {
                 stopService(Intent(this, OverlayService::class.java))
                 Toast.makeText(this, "Overlay stopped", Toast.LENGTH_SHORT).show()

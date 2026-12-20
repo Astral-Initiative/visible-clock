@@ -1,8 +1,6 @@
 package ai.zianrust.visibleclock
 
 import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -14,15 +12,16 @@ object ClockFormat {
     private val DATE_FORMAT = DateTimeFormatter.ofPattern("d MMM yy", Locale.US)
 
     fun clockTime(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String {
-        return LocalTime.ofInstant(now, zone).format(TIME_FORMAT)
+        // Avoid java.time.*#ofInstant(Instant,ZoneId) (Java 9); not present on Android 13.
+        return now.atZone(zone).toLocalTime().format(TIME_FORMAT)
     }
 
     fun weekdayAbbr(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String {
-        val day = LocalDate.ofInstant(now, zone).dayOfWeek
+        val day = now.atZone(zone).toLocalDate().dayOfWeek
         return day.getDisplayName(TextStyle.SHORT, Locale.US).uppercase()
     }
 
     fun dateLine(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String {
-        return LocalDate.ofInstant(now, zone).format(DATE_FORMAT)
+        return now.atZone(zone).toLocalDate().format(DATE_FORMAT)
     }
 }

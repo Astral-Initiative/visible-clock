@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.2-dev] - 2026-12-21
+## [0.2.3-dev] - 2026-12-21
 
 ### Changed
 
@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The clock no longer crashes on Android 13 when formatting the time (`NoSuchMethodError` from `ofInstant`).
 - The clock text now scales down to fit very small overlay windows, so the date line is no longer clipped and the time no longer wraps at the 120dp minimum size.
+
+## [0.2.2-dev] - 2026-12-21
+
+_Skipped: no release was published for this version. Its tag was consumed by an immutable release whose APK upload failed, and GitHub never allows an immutable release's tag to be reused. The changes shipped in 0.2.3-dev._
 
 ## [0.2.1-dev] - 2026-12-21
 

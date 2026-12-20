@@ -46,14 +46,34 @@ access and declares no `INTERNET` permission.
 
 ### Starting and stopping
 
-Open the app and press **Start Overlay**. The overlay is *not* started automatically
-after a reboot — it only appears when you start it from the app. Press **Stop Overlay**
-in the app to remove it. The overlay is placed at the top right in portrait, and its
-last position is remembered and restored the next time you start it. If the system
-temporarily hides the overlay for a secure app (for example a banking app), it can be
-automatically re-added when you leave that app. This is controlled by the
-**Restore overlay after secure apps** switch (enabled by default).
+Open the app and press **Start Overlay**. Press **Stop Overlay** in the app to remove
+it. The overlay is placed at the top right in portrait, and its last position is
+remembered and restored the next time you start it. If the system temporarily hides
+the overlay for a secure app (for example a banking app), it can be automatically
+re-added when you leave that app. This is controlled by the **Restore overlay after
+secure apps** switch (enabled by default).
 
+### Auto-start after reboot
+
+If the overlay was running when the device restarted, Visible Clock starts it again
+automatically after boot. This also covers the quick-boot/power-on broadcasts some
+manufacturers send instead of (or in addition to) `BOOT_COMPLETED`.
+
+- The **Start overlay after reboot** switch controls this behaviour and is enabled by
+  default. Turn it off if you want the overlay to stay stopped after a reboot even
+  when it was running before.
+- The running state is saved when the overlay is successfully shown and cleared when
+  you press **Stop Overlay** in the app, so an explicit stop is remembered across
+  reboots.
+- Auto-start only happens while the **Display over other apps** permission is still
+  granted. If it was revoked, the overlay stays off after reboot; grant the permission
+  and press **Start Overlay** again.
+- Auto-start does not reopen the app's settings screen or request permission at boot;
+  it silently skips restoration when the state or permission does not allow it.
+- Some manufacturers add their own *Auto-start* or battery-saving restriction for
+  apps. If the overlay does not come back after a reboot on such a device, allow
+  Visible Clock to auto-start (or disable battery optimisation for it) in the device
+  settings.
 ### Overlay permission
 
 Drawing over other apps requires the `SYSTEM_ALERT_WINDOW` special-app permission.

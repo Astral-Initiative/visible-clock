@@ -89,6 +89,7 @@ class OverlayService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         VisibleClockLog.d("onStartCommand action=${intent?.action}")
         if (intent?.action == ACTION_STOP) {
+            prefs.setBooleanNow(Prefs.KEY_WAS_RUNNING, false)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -107,6 +108,9 @@ class OverlayService : Service() {
             }
             try {
                 createOverlay()
+                // Remember that the user left the overlay running, so BootReceiver can
+                // restore it after a reboot. Cleared by an explicit stop from the app.
+                prefs.setBooleanNow(Prefs.KEY_WAS_RUNNING, true)
                 VisibleClockLog.d("Overlay added successfully")
             } catch (t: Throwable) {
                 VisibleClockLog.e("Failed to add overlay window", t)

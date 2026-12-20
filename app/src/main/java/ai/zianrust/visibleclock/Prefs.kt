@@ -14,6 +14,11 @@ class Prefs(context: Context) {
         sp.edit().putBoolean(key, value).apply()
     }
 
+    /** Synchronous write for state that must survive an abrupt reboot. */
+    fun setBooleanNow(key: String, value: Boolean) {
+        sp.edit().putBoolean(key, value).commit()
+    }
+
     fun getInt(key: String, def: Int): Int = sp.getInt(key, def)
 
     fun setInt(key: String, value: Int) {
@@ -25,5 +30,7 @@ class Prefs(context: Context) {
         const val KEY_LOGGING = "loggingEnabled"
         const val KEY_WHITE_TEXT = "whiteText"
         const val KEY_AUTO_RESTORE = "autoRestore"
+        const val KEY_AUTOBOOT = "autoBootEnabled"
+        const val KEY_WAS_RUNNING = "overlayWasRunning"
     }
 }

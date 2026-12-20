@@ -48,14 +48,18 @@ android {
         }
     }
 
-    packagingOptions {
-        exclude("META-INF/LICENSE.md")
-        exclude("MLICENSE")
-        exclude("LICENSE")
-        exclude("NOTICE")
-        exclude("META-INF/DEPENDENCIES")
-        exclude("META-INF/notice")
-        exclude("META-INF/licenses")
+    packaging {
+        resources.excludes.addAll(
+            listOf(
+                "META-INF/LICENSE.md",
+                "MLICENSE",
+                "LICENSE",
+                "NOTICE",
+                "META-INF/DEPENDENCIES",
+                "META-INF/notice",
+                "META-INF/licenses",
+            ),
+        )
     }
 }
 

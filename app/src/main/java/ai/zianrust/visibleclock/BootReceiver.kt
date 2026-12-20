@@ -17,13 +17,15 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val appContext = context.applicationContext
-        val wasRunning = Prefs(appContext).getBoolean(Prefs.KEY_WAS_RUNNING, false)
+        val prefs = Prefs(appContext)
+        val wasRunning = prefs.getBoolean(Prefs.KEY_WAS_RUNNING, false)
+        val autoBootEnabled = prefs.getBoolean(Prefs.KEY_AUTOBOOT, true)
         val canDraw = runCatching { Settings.canDrawOverlays(appContext) }.getOrDefault(false)
 
-        if (!BootRestore.shouldRestore(intent.action, wasRunning, canDraw)) {
+        if (!BootRestore.shouldRestore(intent.action, wasRunning, canDraw, autoBootEnabled)) {
             VisibleClockLog.d(
                 "Skipping reboot restore: action=${intent.action}, " +
-                    "wasRunning=$wasRunning, canDraw=$canDraw",
+                    "wasRunning=$wasRunning, autoBootEnabled=$autoBootEnabled, canDraw=$canDraw",
             )
             return
         }

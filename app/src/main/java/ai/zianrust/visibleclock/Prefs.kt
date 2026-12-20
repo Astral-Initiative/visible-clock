@@ -30,6 +30,7 @@ class Prefs(context: Context) {
         const val KEY_LOGGING = "loggingEnabled"
         const val KEY_WHITE_TEXT = "whiteText"
         const val KEY_AUTO_RESTORE = "autoRestore"
+        const val KEY_AUTOBOOT = "autoBootEnabled"
         const val KEY_WAS_RUNNING = "overlayWasRunning"
     }
 }

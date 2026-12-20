@@ -34,4 +34,9 @@ class BootRestoreTest {
         assertFalse(BootRestore.shouldRestore("android.intent.action.TIME_SET", true, true))
         assertFalse(BootRestore.shouldRestore(null, true, true))
     }
+
+    @Test
+    fun doesNotRestoreWhenAutoBootToggleIsDisabled() {
+        assertFalse(BootRestore.shouldRestore(BootRestore.ACTION_BOOT_COMPLETED, true, true, false))
+    }
 }

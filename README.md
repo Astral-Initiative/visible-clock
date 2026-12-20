@@ -59,8 +59,12 @@ If the overlay was running when the device restarted, Visible Clock starts it ag
 automatically after boot. This also covers the quick-boot/power-on broadcasts some
 manufacturers send instead of (or in addition to) `BOOT_COMPLETED`.
 
-- The state is saved when the overlay is successfully shown and cleared when you
-  press **Stop Overlay** in the app, so an explicit stop is remembered across reboots.
+- The **Start overlay after reboot** switch controls this behaviour and is enabled by
+  default. Turn it off if you want the overlay to stay stopped after a reboot even
+  when it was running before.
+- The running state is saved when the overlay is successfully shown and cleared when
+  you press **Stop Overlay** in the app, so an explicit stop is remembered across
+  reboots.
 - Auto-start only happens while the **Display over other apps** permission is still
   granted. If it was revoked, the overlay stays off after reboot; grant the permission
   and press **Start Overlay** again.
@@ -70,7 +74,6 @@ manufacturers send instead of (or in addition to) `BOOT_COMPLETED`.
   apps. If the overlay does not come back after a reboot on such a device, allow
   Visible Clock to auto-start (or disable battery optimisation for it) in the device
   settings.
-
 ### Overlay permission
 
 Drawing over other apps requires the `SYSTEM_ALERT_WINDOW` special-app permission.

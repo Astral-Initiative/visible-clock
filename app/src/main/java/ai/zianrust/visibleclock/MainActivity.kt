@@ -36,6 +36,7 @@ class MainActivity : Activity() {
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
         val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
         val restoreSwitch = findViewById<Switch>(R.id.switch_restore)
+        val autoBootSwitch = findViewById<Switch>(R.id.switch_autoboot)
         val sizeDown = findViewById<Button>(R.id.btn_size_down)
         val sizeUp = findViewById<Button>(R.id.btn_size_up)
 
@@ -62,6 +63,12 @@ class MainActivity : Activity() {
         restoreSwitch.setOnCheckedChangeListener { _, checked ->
             prefs.setBoolean(Prefs.KEY_AUTO_RESTORE, checked)
             OverlayController.service?.setAutoRestore(checked)
+        }
+
+        autoBootSwitch.isChecked = prefs.getBoolean(Prefs.KEY_AUTOBOOT, true)
+        autoBootSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.setBoolean(Prefs.KEY_AUTOBOOT, checked)
+            VisibleClockLog.d("Auto-boot after reboot set to $checked")
         }
 
         val sizeText = findViewById<TextView>(R.id.tv_size)

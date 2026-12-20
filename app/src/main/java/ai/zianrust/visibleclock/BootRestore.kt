@@ -24,5 +24,11 @@ object BootRestore {
         action: String?,
         wasRunning: Boolean,
         canDrawOverlays: Boolean,
-    ): Boolean = wasRunning && canDrawOverlays && action != null && action in restoreActions
+        autoBootEnabled: Boolean = true,
+    ): Boolean =
+        autoBootEnabled &&
+            wasRunning &&
+            canDrawOverlays &&
+            action != null &&
+            action in restoreActions
 }

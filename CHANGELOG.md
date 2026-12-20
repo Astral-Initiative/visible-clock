@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The clock no longer crashes on Android 13 when formatting the time (`NoSuchMethodError` from `ofInstant`).
+- The clock text now scales down to fit very small overlay windows, so the date line is no longer clipped and the time no longer wraps at the 120dp minimum size.
+
+## [0.2.1-dev] - 2026-12-21
+
+### Added
+
+- The overlay now starts automatically after a reboot (or a quick-boot/power-on broadcast on some devices) if it was running when the device restarted. It is only restored while the "Display over other apps" permission is still granted; pressing **Stop Overlay** clears the saved state so it stays off after the next reboot.
+- **Start overlay after reboot** toggle (enabled by default) to control the auto-start behaviour.
+
+### Deprecated
+
+- The current toolchain (Gradle 9.8.2 with AGP 9.5.3) emits a deprecation warning because AGP internally calls `Configuration.setVisible(boolean)`, which is scheduled for removal in Gradle 11. A future update will move to the latest **stable** Gradle/AGP versions only; no preview releases will be used.
+
 ## [0.2.0-dev] - 2026-12-20
 
 ### Added
@@ -32,16 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The "Restore overlay after secure apps" setting is now read directly from saved preferences and also prevents overlay recreation after a service restart.
 - The Quick Settings tile reads its state from saved preferences, and a state refresh is requested whenever move mode changes from the app or the overlay.
 - Double-tapping the overlay to exit move mode now reliably shows the "Move mode off" toast.
-
-## [Unreleased]
-
-### Added
-
-- The overlay now starts automatically after a reboot (or a quick-boot/power-on broadcast on some devices) if it was running when the device restarted. It is only restored while the "Display over other apps" permission is still granted; pressing **Stop Overlay** clears the saved state so it stays off after the next reboot.
-- **Start overlay after reboot** toggle (enabled by default) to control the auto-start behaviour.
-### Deprecated
-
-- The current toolchain (Gradle 9.8.2 with AGP 9.5.3) emits a deprecation warning because AGP internally calls `Configuration.setVisible(boolean)`, which is scheduled for removal in Gradle 11. A future update will move to the latest **stable** Gradle/AGP versions only; no preview releases will be used.
 
 ## [0.1.7-dev] - 2026-12-19
 

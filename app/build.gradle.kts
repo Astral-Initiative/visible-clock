@@ -10,7 +10,7 @@ android {
         applicationId = "ai.zianrust.visibleclock"
         minSdk = 33
         targetSdk = 34
-        val appVersion = "0.1.0-dev"
+        val appVersion = "0.2.1-dev"
         versionCode = 1
         versionName = appVersion
         // Optional logging is on by default for *-dev builds, off for stable releases.

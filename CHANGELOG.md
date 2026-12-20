@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.2.2-dev] - 2026-12-21
 
+### Changed
+
+- The release workflow now creates the GitHub release as a draft, uploads the APK, and only then publishes it. This is required because the repository enables immutable releases: assets cannot be uploaded after a release is published (and a published prerelease emits `release.published`, not `release.prereleased`).
+
 ### Fixed
 
 - The clock no longer crashes on Android 13 when formatting the time (`NoSuchMethodError` from `ofInstant`).

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The clock no longer crashes on Android 13 when formatting the time (`NoSuchMethodError` from `ofInstant`).
+- The clock text now scales down to fit very small overlay windows, so the date line is no longer clipped and the time no longer wraps at the 120dp minimum size.
 
 ## [0.2.0-dev] - 2026-12-20
 

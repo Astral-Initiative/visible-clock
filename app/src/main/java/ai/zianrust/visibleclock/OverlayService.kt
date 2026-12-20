@@ -161,6 +161,7 @@ class OverlayService : Service() {
         windowManager.addView(root, params)
         overlayAdded = true
         updateClockViews()
+        fitContentToWindow()
         return true
     }
 
@@ -280,6 +281,7 @@ class OverlayService : Service() {
         val params = windowParams ?: return
         params.width = dpToPx(widthDp)
         params.height = dpToPx(heightDp)
+        fitContentToWindow()
         root?.let { windowManager.updateViewLayout(it, params) }
     }
 
@@ -316,6 +318,55 @@ class OverlayService : Service() {
         timeView?.text = ClockFormat.clockTime(now)
         weekdayView?.text = ClockFormat.weekdayAbbr(now)
         dateView?.text = ClockFormat.dateLine(now)
+    }
+
+    /**
+     * Shrink the clock text so all three lines fit inside the window.
+     * The window may be smaller than the content's natural size (e.g. 120x120 dp),
+     * which would otherwise clip the date line at the window's bottom edge or
+     * wrap the time onto a second line and push the remaining lines out of view.
+     *
+     * Measured against worst-case placeholder text (widest digits, weekday and
+     * month) so a later date change cannot start clipping at the minimum size.
+     * The real clock text is restored afterwards.
+     */
+    private fun fitContentToWindow() {
+        val content = root?.findViewById<View>(R.id.overlay_content) ?: return
+        val params = windowParams ?: return
+        val entries = listOfNotNull(
+            timeView?.let { Triple(it, BASE_TEXT_SIZES_SP[0], "88:88") },
+            weekdayView?.let { Triple(it, BASE_TEXT_SIZES_SP[1], "WED") },
+            dateView?.let { Triple(it, BASE_TEXT_SIZES_SP[2], "28 Sep 26") },
+        )
+        if (entries.isEmpty()) return
+        try {
+            entries.forEach { (view, _, probe) -> view.text = probe }
+            var scale = 1f
+            for (i in 0 until 4) {
+                entries.forEach { (view, base, _) -> view.textSize = base * scale }
+                // Measure unconstrained so the time stays on one line and we see
+                // the natural size the content wants to be.
+                content.measure(
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                )
+                val width = content.measuredWidth
+                val height = content.measuredHeight
+                if (width <= 0 || height <= 0) break
+                // Padding and margins are in dp and do not shrink with the text, so
+                // iterate: apply, re-measure, and tighten until it fits (or settle).
+                val ratio = minOf(
+                    params.width.toFloat() / width,
+                    params.height.toFloat() / height,
+                    1f,
+                )
+                if (ratio >= 0.995f) break
+                scale *= ratio
+            }
+            entries.forEach { (view, base, _) -> view.textSize = base * scale }
+        } finally {
+            updateClockViews()
+        }
     }
 
     private fun ensureOverlayAttached() {
@@ -389,6 +440,9 @@ class OverlayService : Service() {
 
         const val DEFAULT_WIDTH_DP = 320
         const val DEFAULT_HEIGHT_DP = 180
+
+        // Must match android:textSize in res/layout/overlay_view.xml (in sp).
+        private val BASE_TEXT_SIZES_SP = floatArrayOf(48f, 20f, 14f)
 
         private const val TAP_SLOP_PX = 12
         private const val DOUBLE_TAP_MS = 500L

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The app now asks for the notification permission on Android 13+, so the foreground-service notification can be shown.
 - The release workflow now attaches the draft release to the pushed tag, so the publish step can find it.
 
 ## [0.2.3-dev] - 2026-12-21

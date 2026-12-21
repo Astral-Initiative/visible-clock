@@ -107,7 +107,7 @@ class OverlayService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_qs_move)
+            .setSmallIcon(R.drawable.ic_clock_notification)
             .setContentTitle("Visible Clock")
             .setContentText("The overlay clock is running")
             .setContentIntent(openApp)

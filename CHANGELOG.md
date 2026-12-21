@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- An adaptive launcher icon with a monochrome layer for themed icons, and a clock icon for the overlay notification.
+
+### Fixed
+
+- The overlay clock now leaves a small margin when scaled to the window, so the last digit and the weekday are no longer clipped at the minimum size.
+
 ## [0.3.0-dev] - 2026-12-21
 
 ### Added

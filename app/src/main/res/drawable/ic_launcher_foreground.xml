@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: a clock layered over a second, fainter clock. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M43,26a17,17 0 1,0 0,34a17,17 0 1,0 0,-34"
+        android:strokeColor="#3314151A"
+        android:strokeWidth="2.5"
+        android:fillColor="@android:color/transparent" />
+
+    <path
+        android:pathData="M61,42a19,19 0 1,0 0,38a19,19 0 1,0 0,-38"
+        android:strokeColor="#FF14151A"
+        android:strokeWidth="3.5"
+        android:fillColor="@android:color/transparent" />
+
+    <path
+        android:pathData="M61,61L54.5,57"
+        android:strokeColor="#FF14151A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+
+    <path
+        android:pathData="M61,61L70,55"
+        android:strokeColor="#FF14151A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+
+    <path
+        android:pathData="M61,58.5a2.5,2.5 0 1,0 0,5a2.5,2.5 0 1,0 0,-5"
+        android:fillColor="#FF14151A" />
+</vector>

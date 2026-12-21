@@ -93,13 +93,21 @@ Clock → Special app access → Display over other apps*.
 - **Double-tap the overlay in Move Mode to turn Move Mode off** — no need to reopen
   the app. A brief on-screen message confirms it, even when the app is in the
   background. You can also disable it with the in-app switch or the tile.
-- Use the **-** and **+** buttons in the app to shrink or grow the overlay by 40 dp
-  per press. Position, size, and move-mode state are saved locally.
+- The **-** and **+** buttons resize the overlay window: each press changes both
+  width and height by 40 dp, down to a 120 dp minimum. The window stays anchored to
+  the top right, so growing it extends it leftwards and the clock appears to shift
+  horizontally. Position, size, and move-mode state are saved locally.
 
-### Text color
+### Text color and theme
 
-The **White text (for dark mode)** switch changes the overlay's text color from
-black to white. The setting is remembered between launches.
+The **White text** switch changes the overlay's text color from black to white.
+The setting is remembered between launches.
+
+The app's own appearance is set under **App settings → Theme**: **Auto** follows
+the system, **Dark** and **Light** force one mode, and **AMOLED** uses true black.
+Tapping **AMOLED** again switches between fixed true black and **Auto AMOLED**
+(true black only while the system is dark). The theme is applied immediately and
+remembered between launches.
 
 ### Logging
 

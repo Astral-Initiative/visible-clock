@@ -32,7 +32,7 @@ class BootReceiver : BroadcastReceiver() {
 
         VisibleClockLog.d("Restoring overlay after reboot")
         runCatching {
-            appContext.startService(Intent(appContext, OverlayService::class.java))
+            appContext.startForegroundService(Intent(appContext, OverlayService::class.java))
         }.onFailure { VisibleClockLog.e("Could not restore overlay after reboot", it) }
     }
 }

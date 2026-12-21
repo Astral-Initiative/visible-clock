@@ -1,5 +1,9 @@
 package ai.zianrust.visibleclock
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
@@ -82,6 +86,34 @@ class OverlayService : Service() {
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         OverlayController.moveMode = prefs.getBoolean(KEY_MOVE_MODE, false)
         OverlayController.service = this
+        startAsForeground()
+    }
+
+    /**
+     * Run as a foreground service so the system does not stop the overlay while
+     * the app is in the background (for example when the screen locks).
+     */
+    private fun startAsForeground() {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "Overlay status", NotificationManager.IMPORTANCE_LOW),
+            )
+        }
+        val openApp = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_qs_move)
+            .setContentTitle("Visible Clock")
+            .setContentText("The overlay clock is running")
+            .setContentIntent(openApp)
+            .setOngoing(true)
+            .build()
+        startForeground(NOTIFICATION_ID, notification)
     }
 
     override fun onBind(intent: Intent?): android.os.IBinder? = null
@@ -413,6 +445,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         VisibleClockLog.d("OverlayService onDestroy")
+        stopForeground(STOP_FOREGROUND_REMOVE)
         clockHandler.removeCallbacks(clockLoop)
         messageHandler.removeCallbacks(removeMessage)
         messageView?.let { view ->
@@ -431,6 +464,9 @@ class OverlayService : Service() {
 
     companion object {
         const val ACTION_STOP = "stop"
+
+        private const val CHANNEL_ID = "overlay_status"
+        private const val NOTIFICATION_ID = 1
 
         const val KEY_MOVE_MODE = "moveMode"
         const val KEY_POS_X = "posX"

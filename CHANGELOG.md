@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Redesigned the main screen: settings are now a scrollable list of tappable rows with modern switches, grouped into Overlay and Developer sections.
+- Moved the primary controls (overlay size and Start/Stop) into a bottom sheet so they are reachable one-handed on tall phones.
+
 ## [0.2.4-dev] - 2026-12-21
 
 ### Changed

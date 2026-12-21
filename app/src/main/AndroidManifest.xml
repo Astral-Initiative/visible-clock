@@ -9,7 +9,8 @@
     <application
         android:name=".VisibleClockApplication"
         android:allowBackup="false"
-        android:label="Visible Clock">
+        android:label="Visible Clock"
+        android:theme="@style/Theme.VisibleClock">
 
         <activity
             android:name=".MainActivity"

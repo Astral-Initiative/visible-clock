@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.Switch
 import android.widget.TextView
@@ -97,6 +98,17 @@ class MainActivity : Activity() {
         }
         sizeDown.setOnClickListener { changeSize(-DEFAULT_SIZE_STEP_DP) }
         sizeUp.setOnClickListener { changeSize(DEFAULT_SIZE_STEP_DP) }
+
+        // Tapping anywhere on a setting row toggles its switch.
+        bindSwitchRow(R.id.row_move, moveSwitchView)
+        bindSwitchRow(R.id.row_white_text, whiteSwitch)
+        bindSwitchRow(R.id.row_restore, restoreSwitch)
+        bindSwitchRow(R.id.row_autoboot, autoBootSwitch)
+        bindSwitchRow(R.id.row_logging, loggingSwitch)
+    }
+
+    private fun bindSwitchRow(rowId: Int, switch: Switch) {
+        findViewById<View>(rowId).setOnClickListener { switch.toggle() }
     }
 
     private fun onStartClicked() {
@@ -175,8 +187,8 @@ class MainActivity : Activity() {
     }
 
     private fun updateSizeText(view: TextView) {
-        view.text = "${prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP)} x " +
-            "${prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP)}"
+        view.text = "${prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP)} × " +
+            "${prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP)} dp"
     }
 
     override fun onDestroy() {

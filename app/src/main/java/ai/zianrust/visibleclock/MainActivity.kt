@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var moveSwitch: Switch
     private lateinit var startButton: Button
     private lateinit var stopButton: Button
+    private var themeMode = THEME_AUTO
     private var updatingMoveSwitch = false
 
     private val moveModeUiListener: (Boolean, Boolean) -> Unit = { enabled, _ ->
@@ -45,6 +46,8 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        themeMode = prefs.getString(Prefs.KEY_THEME, THEME_AUTO)
+        setTheme(themeResId(themeMode))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         VisibleClockLog.d("MainActivity onCreate")
@@ -139,6 +142,7 @@ class MainActivity : Activity() {
             expandedByDefault = BuildConfig.DEV_BUILD,
         )
         bindSourceCodeLink()
+        bindThemeOptions()
         OverlayController.addRunningListener(runningUiListener)
     }
 
@@ -177,6 +181,31 @@ class MainActivity : Activity() {
             expanded = !expanded
             prefs.setBoolean(prefKey, expanded)
             apply(animate = true)
+        }
+    }
+
+    private fun bindThemeOptions() {
+        val options = mapOf(
+            R.id.theme_auto to THEME_AUTO,
+            R.id.theme_amoled to THEME_AMOLED,
+            R.id.theme_dark to THEME_DARK,
+            R.id.theme_light to THEME_LIGHT,
+        )
+        options.forEach { (viewId, mode) ->
+            findViewById<View>(viewId).apply {
+                isSelected = themeMode == mode
+                setOnClickListener {
+                    if (themeMode == mode) return@setOnClickListener
+                    prefs.setString(Prefs.KEY_THEME, mode)
+                    recreate()
+                }
+            }
+        }
+        findViewById<TextView>(R.id.tv_theme_summary).text = when (themeMode) {
+            THEME_AMOLED -> "True black (best on OLED screens)"
+            THEME_DARK -> "Dark theme"
+            THEME_LIGHT -> "Light theme"
+            else -> "Follows the system theme"
         }
     }
 
@@ -314,5 +343,17 @@ class MainActivity : Activity() {
         const val MIN_SIZE_DP = 120
         private const val REQUEST_NOTIFICATIONS = 1
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
+
+        private const val THEME_AUTO = "auto"
+        private const val THEME_AMOLED = "amoled"
+        private const val THEME_DARK = "dark"
+        private const val THEME_LIGHT = "light"
+
+        private fun themeResId(mode: String): Int = when (mode) {
+            THEME_LIGHT -> R.style.Theme_VisibleClock_Light
+            THEME_DARK -> R.style.Theme_VisibleClock_Dark
+            THEME_AMOLED -> R.style.Theme_VisibleClock_Amoled
+            else -> R.style.Theme_VisibleClock
+        }
     }
 }

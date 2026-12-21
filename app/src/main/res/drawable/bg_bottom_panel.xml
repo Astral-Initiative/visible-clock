@@ -4,5 +4,5 @@
     <corners
         android:topLeftRadius="28dp"
         android:topRightRadius="28dp" />
-    <solid android:color="@color/panel_surface" />
+    <solid android:color="?android:attr/colorBackgroundFloating" />
 </shape>

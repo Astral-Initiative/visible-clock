@@ -8,9 +8,35 @@ object OverlayController {
 
     var moveMode: Boolean = false
     var service: OverlayService? = null
+        set(value) {
+            field = value
+            notifyRunningChanged()
+        }
     var appContext: Context? = null
 
     private val moveModeListeners = mutableListOf<(Boolean, Boolean) -> Unit>()
+    private val runningListeners = mutableListOf<(Boolean) -> Unit>()
+
+    /** Whether the overlay service is currently running. */
+    val isRunning: Boolean
+        get() = service != null
+
+    fun addRunningListener(listener: (Boolean) -> Unit) {
+        if (listener !in runningListeners) runningListeners.add(listener)
+        listener(isRunning)
+    }
+
+    fun removeRunningListener(listener: (Boolean) -> Unit) {
+        runningListeners.remove(listener)
+    }
+
+    private fun notifyRunningChanged() {
+        val running = isRunning
+        runningListeners.toList().forEach { listener ->
+            runCatching { listener(running) }
+                .onFailure { VisibleClockLog.e("Running state UI listener failed", it) }
+        }
+    }
 
     fun addMoveModeListener(listener: (Boolean, Boolean) -> Unit) {
         if (listener !in moveModeListeners) moveModeListeners.add(listener)

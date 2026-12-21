@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Accent fill while the overlay is running. -->
+    <item android:state_activated="true" android:color="?android:attr/colorAccent" />
+    <item android:color="@android:color/transparent" />
+</selector>

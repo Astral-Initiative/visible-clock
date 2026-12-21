@@ -3,12 +3,27 @@ package ai.zianrust.visibleclock
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.transition.AutoTransition
+import android.transition.TransitionManager
+import android.util.TypedValue
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -18,6 +33,9 @@ class MainActivity : Activity() {
     private val prefs by lazy { Prefs(this) }
 
     private lateinit var moveSwitch: Switch
+    private lateinit var startButton: Button
+    private lateinit var stopButton: Button
+    private var themeMode = THEME_AUTO
     private var updatingMoveSwitch = false
 
     private val moveModeUiListener: (Boolean, Boolean) -> Unit = { enabled, _ ->
@@ -28,13 +46,21 @@ class MainActivity : Activity() {
         }
     }
 
+    private val runningUiListener: (Boolean) -> Unit = { running ->
+        runOnUiThread { updateRunningState(running) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        themeMode = prefs.getString(Prefs.KEY_THEME, THEME_AUTO)
+        setTheme(themeResId(themeMode))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         VisibleClockLog.d("MainActivity onCreate")
 
         val start = findViewById<Button>(R.id.btn_start)
         val stop = findViewById<Button>(R.id.btn_stop)
+        startButton = start
+        stopButton = stop
         val moveSwitchView = findViewById<Switch>(R.id.switch_move)
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
         val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
@@ -105,10 +131,203 @@ class MainActivity : Activity() {
         bindSwitchRow(R.id.row_restore, restoreSwitch)
         bindSwitchRow(R.id.row_autoboot, autoBootSwitch)
         bindSwitchRow(R.id.row_logging, loggingSwitch)
+
+        bindCollapsibleSection(
+            R.id.header_about,
+            R.id.content_about,
+            R.id.chevron_about,
+            Prefs.KEY_ABOUT_EXPANDED,
+            expandedByDefault = true,
+        )
+        bindCollapsibleSection(
+            R.id.header_developer,
+            R.id.content_developer,
+            R.id.chevron_developer,
+            Prefs.KEY_DEVELOPER_EXPANDED,
+            expandedByDefault = BuildConfig.DEV_BUILD,
+        )
+        bindSourceCodeLink()
+        bindThemeOptions()
+        OverlayController.addRunningListener(runningUiListener)
     }
 
     private fun bindSwitchRow(rowId: Int, switch: Switch) {
         findViewById<View>(rowId).setOnClickListener { switch.toggle() }
+    }
+
+    private fun bindCollapsibleSection(
+        headerId: Int,
+        contentId: Int,
+        chevronId: Int,
+        prefKey: String,
+        expandedByDefault: Boolean,
+    ) {
+        val header = findViewById<View>(headerId)
+        val content = findViewById<View>(contentId)
+        val chevron = findViewById<ImageView>(chevronId)
+        val sceneRoot = findViewById<android.view.ViewGroup>(R.id.settings_content)
+        var expanded = prefs.getBoolean(prefKey, expandedByDefault)
+
+        fun apply(animate: Boolean) {
+            if (animate) {
+                TransitionManager.beginDelayedTransition(sceneRoot, AutoTransition())
+            }
+            content.visibility = if (expanded) View.VISIBLE else View.GONE
+            val rotation = if (expanded) 180f else 0f
+            if (animate) {
+                chevron.animate().rotation(rotation).setDuration(200).start()
+            } else {
+                chevron.rotation = rotation
+            }
+        }
+
+        apply(animate = false)
+        header.setOnClickListener {
+            expanded = !expanded
+            prefs.setBoolean(prefKey, expanded)
+            apply(animate = true)
+        }
+    }
+
+    private fun bindThemeOptions() {
+        val accent = themeColor(android.R.attr.colorAccent)
+        val density = resources.displayMetrics.density
+
+        fun applyPreview(surface: View, label: TextView, mode: String) {
+            // Preview the colors the option actually applies.
+            val (fill, text) = themePreview(mode)
+            surface.background = GradientDrawable().apply {
+                cornerRadius = 20 * density
+                setColor(fill)
+                setStroke((2 * density).toInt(), accent)
+            }
+            label.setTextColor(text)
+        }
+
+        val amoledGroup = findViewById<View>(R.id.theme_amoled)
+        val amoledLabel = findViewById<TextView>(R.id.theme_amoled_label)
+        // The AMOLED option cycles between fixed black and following the system.
+        amoledGroup.setOnClickListener {
+            val next = if (themeMode == THEME_AMOLED) THEME_AMOLED_AUTO else THEME_AMOLED
+            if (themeMode == next) return@setOnClickListener
+            prefs.setString(Prefs.KEY_THEME, next)
+            recreate()
+        }
+        val amoledAuto = themeMode == THEME_AMOLED_AUTO
+        amoledGroup.contentDescription = if (amoledAuto) {
+            "Auto AMOLED, tap to keep true black always"
+        } else {
+            "AMOLED, tap to follow the system"
+        }
+        if (themeMode == THEME_AMOLED || amoledAuto) {
+            applyPreview(amoledGroup, amoledLabel, if (amoledAuto) THEME_AMOLED_AUTO else THEME_AMOLED)
+            findViewById<ImageView>(R.id.theme_amoled_hint)
+                .imageTintList = ColorStateList.valueOf(amoledLabel.currentTextColor)
+        }
+
+        mapOf(
+            R.id.theme_auto to THEME_AUTO,
+            R.id.theme_dark to THEME_DARK,
+            R.id.theme_light to THEME_LIGHT,
+        ).forEach { (viewId, mode) ->
+            val option = findViewById<TextView>(viewId)
+            option.setOnClickListener {
+                if (themeMode == mode) return@setOnClickListener
+                prefs.setString(Prefs.KEY_THEME, mode)
+                recreate()
+            }
+            if (themeMode == mode) applyPreview(option, option, mode)
+        }
+
+        findViewById<TextView>(R.id.tv_theme_summary).text = when (themeMode) {
+            THEME_AMOLED -> "True black (best on OLED screens)"
+            THEME_AMOLED_AUTO -> "Auto AMOLED: true black when the system is dark"
+            THEME_DARK -> "Dark theme"
+            THEME_LIGHT -> "Light theme"
+            else -> "Follows the system theme"
+        }
+    }
+
+    /** Background and text color an option would apply, used to preview it. */
+    private fun themePreview(mode: String): Pair<Int, Int> = when (mode) {
+        THEME_LIGHT -> Color.WHITE to Color.BLACK
+        THEME_AMOLED -> Color.BLACK to Color.WHITE
+        THEME_AMOLED_AUTO -> if (isSystemDark()) {
+            Color.BLACK to Color.WHITE
+        } else {
+            Color.WHITE to Color.BLACK
+        }
+        THEME_DARK -> 0xFF211F26.toInt() to Color.WHITE
+        else -> if (isSystemDark()) {
+            0xFF211F26.toInt() to Color.WHITE
+        } else {
+            Color.WHITE to Color.BLACK
+        }
+    }
+
+    private fun themeResId(mode: String): Int = when (mode) {
+        THEME_LIGHT -> R.style.Theme_VisibleClock_Light
+        THEME_DARK -> R.style.Theme_VisibleClock_Dark
+        THEME_AMOLED -> R.style.Theme_VisibleClock_Amoled
+        THEME_AMOLED_AUTO -> if (isSystemDark()) {
+            R.style.Theme_VisibleClock_Amoled
+        } else {
+            R.style.Theme_VisibleClock
+        }
+        else -> R.style.Theme_VisibleClock
+    }
+
+    private fun isSystemDark(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+    private fun themeColor(attrRes: Int): Int {
+        val value = TypedValue()
+        theme.resolveAttribute(attrRes, value, true)
+        return if (value.resourceId != 0) getColor(value.resourceId) else value.data
+    }
+
+    private fun bindSourceCodeLink() {
+        val source = findViewById<TextView>(R.id.about_source)
+        val label = "Source code"
+        val text = SpannableString("$label is hosted on GitHub.")
+        text.setSpan(
+            object : ClickableSpan() {
+                override fun onClick(widget: View) = showSourceDialog()
+            },
+            0,
+            label.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        source.text = text
+        source.movementMethod = LinkMovementMethod.getInstance()
+    }
+
+    private fun showSourceDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Source code")
+            .setMessage(REPO_URL)
+            .setNegativeButton("Cancel", null)
+            .setNeutralButton("Copy URL") { _, _ ->
+                getSystemService(ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText("Repository URL", REPO_URL))
+                Toast.makeText(this, "URL copied", Toast.LENGTH_SHORT).show()
+            }
+            .setPositiveButton("Open in browser") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
+                } catch (t: Throwable) {
+                    VisibleClockLog.e("Could not open the repository URL", t)
+                    Toast.makeText(this, "No browser available", Toast.LENGTH_LONG).show()
+                }
+            }
+            .show()
+    }
+
+    private fun updateRunningState(running: Boolean) {
+        startButton.isActivated = running
+        stopButton.isActivated = running
+        startButton.text = if (running) "Overlay running" else "Start overlay"
     }
 
     private fun onStartClicked() {
@@ -193,6 +412,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         OverlayController.removeMoveModeListener(moveModeUiListener)
+        OverlayController.removeRunningListener(runningUiListener)
         super.onDestroy()
     }
 
@@ -200,5 +420,12 @@ class MainActivity : Activity() {
         const val DEFAULT_SIZE_STEP_DP = 40
         const val MIN_SIZE_DP = 120
         private const val REQUEST_NOTIFICATIONS = 1
+        private const val REPO_URL = "https://github.com/zianrust/visible-clock"
+
+        private const val THEME_AUTO = "auto"
+        private const val THEME_AMOLED = "amoled"
+        private const val THEME_AMOLED_AUTO = "amoled_auto"
+        private const val THEME_DARK = "dark"
+        private const val THEME_LIGHT = "light"
     }
 }

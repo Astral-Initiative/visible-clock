@@ -25,6 +25,12 @@ class Prefs(context: Context) {
         sp.edit().putInt(key, value).apply()
     }
 
+    fun getString(key: String, def: String): String = sp.getString(key, def) ?: def
+
+    fun setString(key: String, value: String) {
+        sp.edit().putString(key, value).apply()
+    }
+
     companion object {
         const val PREFS_NAME = "visibleclock"
         const val KEY_LOGGING = "loggingEnabled"
@@ -32,5 +38,8 @@ class Prefs(context: Context) {
         const val KEY_AUTO_RESTORE = "autoRestore"
         const val KEY_AUTOBOOT = "autoBootEnabled"
         const val KEY_WAS_RUNNING = "overlayWasRunning"
+        const val KEY_ABOUT_EXPANDED = "aboutExpanded"
+        const val KEY_DEVELOPER_EXPANDED = "developerExpanded"
+        const val KEY_THEME = "themeMode"
     }
 }

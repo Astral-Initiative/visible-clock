@@ -373,8 +373,12 @@ class OverlayService : Service() {
         if (entries.isEmpty()) return
         try {
             entries.forEach { (view, _, probe) -> view.text = probe }
+            // Leave a little slack: stopping at exactly the window width clips the
+            // last glyph (and the weekday) when the device's font metrics round up.
+            val maxWidth = (params.width - dpToPx(4)).coerceAtLeast(1)
+            val maxHeight = (params.height - dpToPx(2)).coerceAtLeast(1)
             var scale = 1f
-            for (i in 0 until 4) {
+            for (i in 0 until 6) {
                 entries.forEach { (view, base, _) -> view.textSize = base * scale }
                 // Measure unconstrained so the time stays on one line and we see
                 // the natural size the content wants to be.
@@ -388,11 +392,11 @@ class OverlayService : Service() {
                 // Padding and margins are in dp and do not shrink with the text, so
                 // iterate: apply, re-measure, and tighten until it fits (or settle).
                 val ratio = minOf(
-                    params.width.toFloat() / width,
-                    params.height.toFloat() / height,
+                    maxWidth.toFloat() / width,
+                    maxHeight.toFloat() / height,
                     1f,
                 )
-                if (ratio >= 0.995f) break
+                if (ratio >= 0.999f) break
                 scale *= ratio
             }
             entries.forEach { (view, base, _) -> view.textSize = base * scale }

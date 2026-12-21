@@ -100,9 +100,10 @@ Clock → Special app access → Display over other apps*.
 
 ### Text color and theme
 
-The overlay's text color is chosen under **Overlay settings → Text color**:
-**Black**, **White**, or **Custom**, which accepts a hex color such as `#D60000`.
-The setting is remembered between launches.
+The overlay's text color is chosen under **Overlay settings → Text color**: **Auto**
+(follows the light/dark system theme), **Black/White** (one pill that swaps between
+them), or **Custom**, which accepts a hex color such as `#D60000`. The setting is
+remembered between launches.
 
 The app's own appearance is set under **App settings → Theme**: **Auto** follows
 the system, **Dark** and **Light** force one mode, and **AMOLED** uses true black.

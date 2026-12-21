@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The overlay text color is now a choice of Black, White or a custom hex color instead of a white-text switch.
+- The overlay text color is now a choice of Auto, Black/White or a custom hex color instead of a white-text switch, and the other toggles use On/Off buttons with the active option highlighted instead of switches.
 
 ### Fixed
 

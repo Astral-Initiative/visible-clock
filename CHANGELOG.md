@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The overlay clock now runs as a foreground service with a persistent low-priority notification, so the system no longer stops it while the app is in the background (for example when the screen is locked).
+
+### Removed
+
+- Unused Bouncy Castle (`bcprov`, `bcpkix`), Guava, JDOM2, Commons Lang and Apache HttpClient dependencies, shrinking the debug APK from about 15.8 MB to 2.4 MB.
+
+### Fixed
+
+- The app now asks for the notification permission on Android 13+, so the foreground-service notification can be shown.
+- The release workflow now attaches the draft release to the pushed tag, so the publish step can find it.
+
 ## [0.2.3-dev] - 2026-12-21
 
 ### Changed

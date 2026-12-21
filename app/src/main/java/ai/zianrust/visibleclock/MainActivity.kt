@@ -1,8 +1,10 @@
 package ai.zianrust.visibleclock
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -104,6 +106,28 @@ class MainActivity : Activity() {
             showPermissionDialog()
             return
         }
+        // The foreground service runs without this, but the notification that keeps
+        // the overlay alive across screen lock is only visible once it is granted.
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+            return
+        }
+        startOverlayService()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            // Start regardless of the answer: the foreground service works either way.
+            startOverlayService()
+        }
+    }
+
+    private fun startOverlayService() {
         try {
             startService(Intent(this, OverlayService::class.java))
             VisibleClockLog.d("Overlay start requested")
@@ -163,5 +187,6 @@ class MainActivity : Activity() {
     companion object {
         const val DEFAULT_SIZE_STEP_DP = 40
         const val MIN_SIZE_DP = 120
+        private const val REQUEST_NOTIFICATIONS = 1
     }
 }

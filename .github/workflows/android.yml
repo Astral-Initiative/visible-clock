@@ -137,6 +137,7 @@ jobs:
       - name: Create draft release and upload APK
         uses: softprops/action-gh-release@v3.0.6
         with:
+          tag_name: ${{ github.ref_name }}
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-dev') }}

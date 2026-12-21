@@ -13,6 +13,7 @@ object BootRestore {
     const val ACTION_BOOT_COMPLETED = "android.intent.action.BOOT_COMPLETED"
     const val ACTION_QUICKBOOT_POWERON = "android.intent.action.QUICKBOOT_POWERON"
     const val ACTION_HTC_QUICKBOOT_POWERON = "com.htc.intent.action.QUICKBOOT_POWERON"
+    const val ACTION_MY_PACKAGE_REPLACED = "android.intent.action.MY_PACKAGE_REPLACED"
 
     private val restoreActions = setOf(
         ACTION_BOOT_COMPLETED,
@@ -25,10 +26,11 @@ object BootRestore {
         wasRunning: Boolean,
         canDrawOverlays: Boolean,
         autoBootEnabled: Boolean = true,
-    ): Boolean =
-        autoBootEnabled &&
-            wasRunning &&
-            canDrawOverlays &&
-            action != null &&
-            action in restoreActions
+    ): Boolean {
+        if (action == null || !wasRunning || !canDrawOverlays) return false
+        // Updating the app kills it; bring the overlay back even when the
+        // reboot toggle is off, since an update is not an intentional stop.
+        if (action == ACTION_MY_PACKAGE_REPLACED) return true
+        return autoBootEnabled && action in restoreActions
+    }
 }

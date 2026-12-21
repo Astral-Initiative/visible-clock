@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -54,7 +55,8 @@ class OverlayService : Service() {
     private var downY = 0
     private var lastTapTime = 0L
 
-    private var whiteText = false
+    private var textColor: Int = Color.BLACK
+    private var autoTextColor = false
     private var autoRestore = true
     private var attachBlockedLogged = false
 
@@ -82,7 +84,8 @@ class OverlayService : Service() {
         VisibleClockLog.d("OverlayService onCreate")
         sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
         sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
-        whiteText = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
+        textColor = prefs.getOverlayTextColor()
+        autoTextColor = prefs.isOverlayTextColorAuto()
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         OverlayController.moveMode = prefs.getBoolean(KEY_MOVE_MODE, false)
         OverlayController.service = this
@@ -243,8 +246,11 @@ class OverlayService : Service() {
         val view = TextView(applicationContext)
         view.text = text
         view.textSize = 14f
-        view.setTextColor(if (whiteText) Color.WHITE else Color.BLACK)
-        view.setBackgroundColor(if (whiteText) 0xAA000000.toInt() else 0xAAFFFFFF.toInt())
+        view.setTextColor(effectiveTextColor())
+        // A dark clock needs a light message background, and the other way round.
+        view.setBackgroundColor(
+            if (Color.luminance(effectiveTextColor()) > 0.5f) 0xAA000000.toInt() else 0xAAFFFFFF.toInt(),
+        )
         view.setPadding(dpToPx(16), dpToPx(8), dpToPx(16), dpToPx(8))
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -331,18 +337,34 @@ class OverlayService : Service() {
         if (enabled) ensureOverlayAttached()
     }
 
+    private fun effectiveTextColor(): Int =
+        if (autoTextColor) (if (isNightMode()) Color.WHITE else Color.BLACK) else textColor
+
     private fun applyTextColor() {
-        val color = if (whiteText) Color.WHITE else Color.BLACK
+        val color = effectiveTextColor()
         timeView?.setTextColor(color)
         weekdayView?.setTextColor(color)
         dateView?.setTextColor(color)
     }
 
-    fun setTextColor(white: Boolean) {
-        whiteText = white
-        prefs.setBoolean(Prefs.KEY_WHITE_TEXT, white)
+    fun setTextColor(auto: Boolean, color: Int) {
+        autoTextColor = auto
+        textColor = color
+        prefs.setOverlayTextColorAuto(auto)
+        prefs.setOverlayTextColor(color)
         applyTextColor()
-        VisibleClockLog.d("Text color set to ${if (white) "white" else "black"}")
+        VisibleClockLog.d(
+            "Text color set to ${if (auto) "auto" else "#${"%06X".format(color and 0xFFFFFF)}"}",
+        )
+    }
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (autoTextColor) applyTextColor()
     }
 
     private fun updateClockViews() {

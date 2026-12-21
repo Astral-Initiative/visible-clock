@@ -13,12 +13,10 @@ android {
         val appVersion = "0.2.4-dev"
         versionCode = 1
         versionName = appVersion
-        // Optional logging is on by default for *-dev builds, off for stable releases.
-        buildConfigField(
-            "boolean",
-            "DEV_LOGGING_DEFAULT",
-            appVersion.contains("-dev").toString(),
-        )
+        val isDevBuild = appVersion.contains("-dev")
+        // Developer UI and optional logging are on by default for *-dev builds.
+        buildConfigField("boolean", "DEV_BUILD", isDevBuild.toString())
+        buildConfigField("boolean", "DEV_LOGGING_DEFAULT", isDevBuild.toString())
     }
 
     buildFeatures {

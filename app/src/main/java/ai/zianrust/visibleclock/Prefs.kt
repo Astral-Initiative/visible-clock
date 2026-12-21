@@ -32,5 +32,7 @@ class Prefs(context: Context) {
         const val KEY_AUTO_RESTORE = "autoRestore"
         const val KEY_AUTOBOOT = "autoBootEnabled"
         const val KEY_WAS_RUNNING = "overlayWasRunning"
+        const val KEY_ABOUT_EXPANDED = "aboutExpanded"
+        const val KEY_DEVELOPER_EXPANDED = "developerExpanded"
     }
 }

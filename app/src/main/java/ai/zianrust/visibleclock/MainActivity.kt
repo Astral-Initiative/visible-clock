@@ -3,12 +3,22 @@ package ai.zianrust.visibleclock
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -18,6 +28,8 @@ class MainActivity : Activity() {
     private val prefs by lazy { Prefs(this) }
 
     private lateinit var moveSwitch: Switch
+    private lateinit var startButton: Button
+    private lateinit var stopButton: Button
     private var updatingMoveSwitch = false
 
     private val moveModeUiListener: (Boolean, Boolean) -> Unit = { enabled, _ ->
@@ -28,6 +40,10 @@ class MainActivity : Activity() {
         }
     }
 
+    private val runningUiListener: (Boolean) -> Unit = { running ->
+        runOnUiThread { updateRunningState(running) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -35,6 +51,8 @@ class MainActivity : Activity() {
 
         val start = findViewById<Button>(R.id.btn_start)
         val stop = findViewById<Button>(R.id.btn_stop)
+        startButton = start
+        stopButton = stop
         val moveSwitchView = findViewById<Switch>(R.id.switch_move)
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
         val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
@@ -105,10 +123,104 @@ class MainActivity : Activity() {
         bindSwitchRow(R.id.row_restore, restoreSwitch)
         bindSwitchRow(R.id.row_autoboot, autoBootSwitch)
         bindSwitchRow(R.id.row_logging, loggingSwitch)
+
+        bindCollapsibleSection(
+            R.id.header_about,
+            R.id.content_about,
+            R.id.chevron_about,
+            Prefs.KEY_ABOUT_EXPANDED,
+            expandedByDefault = true,
+        )
+        bindCollapsibleSection(
+            R.id.header_developer,
+            R.id.content_developer,
+            R.id.chevron_developer,
+            Prefs.KEY_DEVELOPER_EXPANDED,
+            expandedByDefault = BuildConfig.DEV_BUILD,
+        )
+        bindSourceCodeLink()
+        OverlayController.addRunningListener(runningUiListener)
     }
 
     private fun bindSwitchRow(rowId: Int, switch: Switch) {
         findViewById<View>(rowId).setOnClickListener { switch.toggle() }
+    }
+
+    private fun bindCollapsibleSection(
+        headerId: Int,
+        contentId: Int,
+        chevronId: Int,
+        prefKey: String,
+        expandedByDefault: Boolean,
+    ) {
+        val header = findViewById<View>(headerId)
+        val content = findViewById<View>(contentId)
+        val chevron = findViewById<ImageView>(chevronId)
+        val sceneRoot = findViewById<android.view.ViewGroup>(R.id.settings_content)
+        var expanded = prefs.getBoolean(prefKey, expandedByDefault)
+
+        fun apply(animate: Boolean) {
+            if (animate) {
+                TransitionManager.beginDelayedTransition(sceneRoot, AutoTransition())
+            }
+            content.visibility = if (expanded) View.VISIBLE else View.GONE
+            val rotation = if (expanded) 180f else 0f
+            if (animate) {
+                chevron.animate().rotation(rotation).setDuration(200).start()
+            } else {
+                chevron.rotation = rotation
+            }
+        }
+
+        apply(animate = false)
+        header.setOnClickListener {
+            expanded = !expanded
+            prefs.setBoolean(prefKey, expanded)
+            apply(animate = true)
+        }
+    }
+
+    private fun bindSourceCodeLink() {
+        val source = findViewById<TextView>(R.id.about_source)
+        val label = "Source code"
+        val text = SpannableString("$label is hosted on GitHub.")
+        text.setSpan(
+            object : ClickableSpan() {
+                override fun onClick(widget: View) = showSourceDialog()
+            },
+            0,
+            label.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        source.text = text
+        source.movementMethod = LinkMovementMethod.getInstance()
+    }
+
+    private fun showSourceDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Source code")
+            .setMessage(REPO_URL)
+            .setNegativeButton("Cancel", null)
+            .setNeutralButton("Copy URL") { _, _ ->
+                getSystemService(ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText("Repository URL", REPO_URL))
+                Toast.makeText(this, "URL copied", Toast.LENGTH_SHORT).show()
+            }
+            .setPositiveButton("Open in browser") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
+                } catch (t: Throwable) {
+                    VisibleClockLog.e("Could not open the repository URL", t)
+                    Toast.makeText(this, "No browser available", Toast.LENGTH_LONG).show()
+                }
+            }
+            .show()
+    }
+
+    private fun updateRunningState(running: Boolean) {
+        startButton.isActivated = running
+        stopButton.isActivated = running
+        startButton.text = if (running) "Overlay running" else "Start overlay"
     }
 
     private fun onStartClicked() {
@@ -193,6 +305,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         OverlayController.removeMoveModeListener(moveModeUiListener)
+        OverlayController.removeRunningListener(runningUiListener)
         super.onDestroy()
     }
 
@@ -200,5 +313,6 @@ class MainActivity : Activity() {
         const val DEFAULT_SIZE_STEP_DP = 40
         const val MIN_SIZE_DP = 120
         private const val REQUEST_NOTIFICATIONS = 1
+        private const val REPO_URL = "https://github.com/zianrust/visible-clock"
     }
 }

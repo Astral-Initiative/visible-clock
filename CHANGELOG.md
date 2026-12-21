@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An About section at the top of the screen with the author credit and a clickable GitHub source-code link that offers to copy the URL or open it in a browser.
+- The Developer section can be collapsed, and it starts expanded in dev builds and collapsed in stable builds; both About and Developer remember their expanded state.
+
 ### Changed
 
 - Redesigned the main screen: settings are now a scrollable list of tappable rows with modern switches, grouped into Overlay and Developer sections.
 - Moved the primary controls (overlay size and Start/Stop) into a bottom sheet so they are reachable one-handed on tall phones.
+- The Start button now indicates when the overlay is running, with Stop highlighted while it is.
 
 ## [0.2.4-dev] - 2026-12-21
 

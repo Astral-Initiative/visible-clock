@@ -13,6 +13,7 @@
         android:fillViewport="true">
 
         <LinearLayout
+            android:id="@+id/settings_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -36,6 +37,45 @@
                 android:text="A clock that stays on top of your apps."
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/header_about"
+                style="@style/SectionHeader">
+
+                <TextView
+                    style="@style/SectionLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="1"
+                    android:text="About" />
+
+                <ImageView
+                    android:id="@+id/chevron_about"
+                    style="@style/SectionChevron" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/content_about"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="4dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    style="@style/AboutText"
+                    android:text="Made by zianrust." />
+
+                <TextView
+                    android:id="@+id/about_source"
+                    style="@style/AboutText"
+                    android:text="Source code is hosted on GitHub."
+                    android:textColorHighlight="@android:color/transparent"
+                    android:textColorLink="?android:attr/colorAccent" />
+            </LinearLayout>
 
             <TextView
                 style="@style/SectionLabel"
@@ -124,11 +164,28 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                style="@style/SectionLabel"
-                android:text="Developer" />
+            <LinearLayout
+                android:id="@+id/header_developer"
+                style="@style/SectionHeader">
 
-            <LinearLayout style="@style/SettingsGroup">
+                <TextView
+                    style="@style/SectionLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="1"
+                    android:text="Developer" />
+
+                <ImageView
+                    android:id="@+id/chevron_developer"
+                    style="@style/SectionChevron" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/content_developer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/row_logging"
@@ -217,7 +274,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="52dp"
                 android:text="Stop"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:textColor="@color/stop_button_text" />
 
             <Button
                 android:id="@+id/btn_start"
@@ -225,10 +283,10 @@
                 android:layout_height="52dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:backgroundTint="?android:attr/colorAccent"
+                android:backgroundTint="@color/start_button_background"
                 android:text="Start overlay"
                 android:textAllCaps="false"
-                android:textColor="?android:attr/textColorPrimaryInverse" />
+                android:textColor="@color/start_button_text" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

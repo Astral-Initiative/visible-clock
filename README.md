@@ -74,6 +74,8 @@ manufacturers send instead of (or in addition to) `BOOT_COMPLETED`.
   apps. If the overlay does not come back after a reboot on such a device, allow
   Visible Clock to auto-start (or disable battery optimisation for it) in the device
   settings.
+- Updating the app also restarts the overlay when it was running, independently of
+  the **Start after reboot** setting.
 ### Overlay permission
 
 Drawing over other apps requires the `SYSTEM_ALERT_WINDOW` special-app permission.

@@ -39,4 +39,24 @@ class BootRestoreTest {
     fun doesNotRestoreWhenAutoBootToggleIsDisabled() {
         assertFalse(BootRestore.shouldRestore(BootRestore.ACTION_BOOT_COMPLETED, true, true, false))
     }
+
+    @Test
+    fun restoresAfterAppUpdateWhenOverlayWasRunning() {
+        assertTrue(BootRestore.shouldRestore(BootRestore.ACTION_MY_PACKAGE_REPLACED, true, true))
+    }
+
+    @Test
+    fun restoresAfterAppUpdateEvenWhenAutoBootToggleIsDisabled() {
+        assertTrue(BootRestore.shouldRestore(BootRestore.ACTION_MY_PACKAGE_REPLACED, true, true, false))
+    }
+
+    @Test
+    fun doesNotRestoreAfterAppUpdateWhenOverlayWasStopped() {
+        assertFalse(BootRestore.shouldRestore(BootRestore.ACTION_MY_PACKAGE_REPLACED, false, true))
+    }
+
+    @Test
+    fun doesNotRestoreAfterAppUpdateWithoutOverlayPermission() {
+        assertFalse(BootRestore.shouldRestore(BootRestore.ACTION_MY_PACKAGE_REPLACED, true, false))
+    }
 }

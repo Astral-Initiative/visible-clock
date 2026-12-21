@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The overlay restarts automatically after an app update when it was running, instead of staying stopped until started manually.
 - The overlay clock now leaves a small margin when scaled to the window, so the last digit and the weekday are no longer clipped at the minimum size.
 
 ## [0.3.0-dev] - 2026-12-21

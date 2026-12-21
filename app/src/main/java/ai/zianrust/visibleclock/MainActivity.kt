@@ -192,46 +192,53 @@ class MainActivity : Activity() {
     private fun bindThemeOptions() {
         val accent = themeColor(android.R.attr.colorAccent)
         val density = resources.displayMetrics.density
-        val options = mapOf(
+
+        fun applyPreview(surface: View, label: TextView, mode: String) {
+            // Preview the colors the option actually applies.
+            val (fill, text) = themePreview(mode)
+            surface.background = GradientDrawable().apply {
+                cornerRadius = 20 * density
+                setColor(fill)
+                setStroke((2 * density).toInt(), accent)
+            }
+            label.setTextColor(text)
+        }
+
+        val amoledGroup = findViewById<View>(R.id.theme_amoled)
+        val amoledLabel = findViewById<TextView>(R.id.theme_amoled_label)
+        // The AMOLED option cycles between fixed black and following the system.
+        amoledGroup.setOnClickListener {
+            val next = if (themeMode == THEME_AMOLED) THEME_AMOLED_AUTO else THEME_AMOLED
+            if (themeMode == next) return@setOnClickListener
+            prefs.setString(Prefs.KEY_THEME, next)
+            recreate()
+        }
+        val amoledAuto = themeMode == THEME_AMOLED_AUTO
+        amoledGroup.contentDescription = if (amoledAuto) {
+            "Auto AMOLED, tap to keep true black always"
+        } else {
+            "AMOLED, tap to follow the system"
+        }
+        if (themeMode == THEME_AMOLED || amoledAuto) {
+            applyPreview(amoledGroup, amoledLabel, if (amoledAuto) THEME_AMOLED_AUTO else THEME_AMOLED)
+            findViewById<ImageView>(R.id.theme_amoled_hint)
+                .imageTintList = ColorStateList.valueOf(amoledLabel.currentTextColor)
+        }
+
+        mapOf(
             R.id.theme_auto to THEME_AUTO,
-            R.id.theme_amoled to THEME_AMOLED,
             R.id.theme_dark to THEME_DARK,
             R.id.theme_light to THEME_LIGHT,
-        )
-        options.forEach { (viewId, mode) ->
+        ).forEach { (viewId, mode) ->
             val option = findViewById<TextView>(viewId)
-            val selected = if (mode == THEME_AMOLED) {
-                themeMode == THEME_AMOLED || themeMode == THEME_AMOLED_AUTO
-            } else {
-                themeMode == mode
-            }
-            option.isSelected = selected
-            if (selected) {
-                // Preview the colors the option actually applies.
-                val previewMode = if (mode == THEME_AMOLED) themeMode else mode
-                val (fill, text) = themePreview(previewMode)
-                option.background = GradientDrawable().apply {
-                    cornerRadius = 20 * density
-                    setColor(fill)
-                    setStroke((2 * density).toInt(), accent)
-                }
-                option.setTextColor(text)
-                if (mode == THEME_AMOLED) {
-                    option.compoundDrawableTintList = ColorStateList.valueOf(text)
-                }
-            }
             option.setOnClickListener {
-                // The AMOLED option cycles between fixed black and following the system.
-                val next = if (mode == THEME_AMOLED) {
-                    if (themeMode == THEME_AMOLED) THEME_AMOLED_AUTO else THEME_AMOLED
-                } else {
-                    mode
-                }
-                if (themeMode == next) return@setOnClickListener
-                prefs.setString(Prefs.KEY_THEME, next)
+                if (themeMode == mode) return@setOnClickListener
+                prefs.setString(Prefs.KEY_THEME, mode)
                 recreate()
             }
+            if (themeMode == mode) applyPreview(option, option, mode)
         }
+
         findViewById<TextView>(R.id.tv_theme_summary).text = when (themeMode) {
             THEME_AMOLED -> "True black (best on OLED screens)"
             THEME_AMOLED_AUTO -> "Auto AMOLED: true black when the system is dark"

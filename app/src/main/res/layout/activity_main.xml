@@ -212,25 +212,31 @@
                             style="@style/ThemeOption"
                             android:text="Auto" />
 
-                        <TextView
+                        <LinearLayout
                             android:id="@+id/theme_amoled"
-                            style="@style/ThemeOption"
-                            android:layout_marginStart="6dp"
-                            android:drawableEnd="@drawable/ic_swap_horiz"
-                            android:drawablePadding="4dp"
-                            android:drawableTint="?android:attr/textColorSecondary"
-                            android:text="AMOLED" />
+                            style="@style/ThemeOptionGroup"
+                            android:layout_marginStart="4dp">
+
+                            <TextView
+                                android:id="@+id/theme_amoled_label"
+                                style="@style/ThemeOptionLabel"
+                                android:text="AMOLED" />
+
+                            <ImageView
+                                android:id="@+id/theme_amoled_hint"
+                                style="@style/ThemeOptionHint" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/theme_dark"
                             style="@style/ThemeOption"
-                            android:layout_marginStart="6dp"
+                            android:layout_marginStart="4dp"
                             android:text="Dark" />
 
                         <TextView
                             android:id="@+id/theme_light"
                             style="@style/ThemeOption"
-                            android:layout_marginStart="6dp"
+                            android:layout_marginStart="4dp"
                             android:text="Light" />
                     </LinearLayout>
                 </LinearLayout>

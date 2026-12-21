@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slightly tinted surface so the bottom sheet reads as a separate layer. -->
+    <color name="panel_surface">#F7F2FA</color>
+</resources>

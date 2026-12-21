@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An adaptive launcher icon with a monochrome layer for themed icons, and a clock icon for the overlay notification.
 
+### Changed
+
+- The overlay text color is now a choice of Black, White or a custom hex color instead of a white-text switch.
+
 ### Fixed
 
 - The overlay clock now leaves a small margin when scaled to the window, so the last digit and the weekday are no longer clipped at the minimum size.

@@ -100,7 +100,8 @@ Clock → Special app access → Display over other apps*.
 
 ### Text color and theme
 
-The **White text** switch changes the overlay's text color from black to white.
+The overlay's text color is chosen under **Overlay settings → Text color**:
+**Black**, **White**, or **Custom**, which accepts a hex color such as `#D60000`.
 The setting is remembered between launches.
 
 The app's own appearance is set under **App settings → Theme**: **Auto** follows

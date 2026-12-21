@@ -54,7 +54,7 @@ class OverlayService : Service() {
     private var downY = 0
     private var lastTapTime = 0L
 
-    private var whiteText = false
+    private var textColor: Int = Color.BLACK
     private var autoRestore = true
     private var attachBlockedLogged = false
 
@@ -82,7 +82,7 @@ class OverlayService : Service() {
         VisibleClockLog.d("OverlayService onCreate")
         sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
         sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
-        whiteText = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
+        textColor = prefs.getOverlayTextColor()
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         OverlayController.moveMode = prefs.getBoolean(KEY_MOVE_MODE, false)
         OverlayController.service = this
@@ -243,8 +243,11 @@ class OverlayService : Service() {
         val view = TextView(applicationContext)
         view.text = text
         view.textSize = 14f
-        view.setTextColor(if (whiteText) Color.WHITE else Color.BLACK)
-        view.setBackgroundColor(if (whiteText) 0xAA000000.toInt() else 0xAAFFFFFF.toInt())
+        view.setTextColor(textColor)
+        // A dark clock needs a light message background, and the other way round.
+        view.setBackgroundColor(
+            if (Color.luminance(textColor) > 0.5f) 0xAA000000.toInt() else 0xAAFFFFFF.toInt(),
+        )
         view.setPadding(dpToPx(16), dpToPx(8), dpToPx(16), dpToPx(8))
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -332,17 +335,16 @@ class OverlayService : Service() {
     }
 
     private fun applyTextColor() {
-        val color = if (whiteText) Color.WHITE else Color.BLACK
-        timeView?.setTextColor(color)
-        weekdayView?.setTextColor(color)
-        dateView?.setTextColor(color)
+        timeView?.setTextColor(textColor)
+        weekdayView?.setTextColor(textColor)
+        dateView?.setTextColor(textColor)
     }
 
-    fun setTextColor(white: Boolean) {
-        whiteText = white
-        prefs.setBoolean(Prefs.KEY_WHITE_TEXT, white)
+    fun setTextColor(color: Int) {
+        textColor = color
+        prefs.setOverlayTextColor(color)
         applyTextColor()
-        VisibleClockLog.d("Text color set to ${if (white) "white" else "black"}")
+        VisibleClockLog.d("Text color set to #${"%06X".format(color and 0xFFFFFF)}")
     }
 
     private fun updateClockViews() {

@@ -2,6 +2,7 @@ package ai.zianrust.visibleclock
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Color
 
 class Prefs(context: Context) {
 
@@ -31,6 +32,22 @@ class Prefs(context: Context) {
         sp.edit().putString(key, value).apply()
     }
 
+    /** Overlay text color, migrating the old white-text switch on first read. */
+    fun getOverlayTextColor(): Int {
+        if (sp.contains(KEY_TEXT_COLOR)) return sp.getInt(KEY_TEXT_COLOR, Color.BLACK)
+        return if (sp.getBoolean(KEY_WHITE_TEXT, false)) Color.WHITE else Color.BLACK
+    }
+
+    fun setOverlayTextColor(color: Int) {
+        sp.edit().putInt(KEY_TEXT_COLOR, color).remove(KEY_WHITE_TEXT).apply()
+    }
+
+    fun getCustomTextColor(): Int = sp.getInt(KEY_TEXT_COLOR_CUSTOM, DEFAULT_CUSTOM_TEXT_COLOR)
+
+    fun setCustomTextColor(color: Int) {
+        sp.edit().putInt(KEY_TEXT_COLOR_CUSTOM, color).apply()
+    }
+
     companion object {
         const val PREFS_NAME = "visibleclock"
         const val KEY_LOGGING = "loggingEnabled"
@@ -41,5 +58,9 @@ class Prefs(context: Context) {
         const val KEY_ABOUT_EXPANDED = "aboutExpanded"
         const val KEY_DEVELOPER_EXPANDED = "developerExpanded"
         const val KEY_THEME = "themeMode"
+        const val KEY_TEXT_COLOR = "overlayTextColor"
+        const val KEY_TEXT_COLOR_CUSTOM = "overlayTextColorCustom"
+
+        val DEFAULT_CUSTOM_TEXT_COLOR = 0xFFD60000.toInt()
     }
 }

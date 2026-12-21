@@ -14,6 +14,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
@@ -23,6 +24,8 @@ import android.transition.TransitionManager
 import android.util.TypedValue
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.Switch
 import android.widget.TextView
@@ -36,6 +39,8 @@ class MainActivity : Activity() {
     private lateinit var startButton: Button
     private lateinit var stopButton: Button
     private var themeMode = THEME_AUTO
+    private var overlayTextColor = Color.BLACK
+    private var customTextColor = Prefs.DEFAULT_CUSTOM_TEXT_COLOR
     private var updatingMoveSwitch = false
 
     private val moveModeUiListener: (Boolean, Boolean) -> Unit = { enabled, _ ->
@@ -63,7 +68,6 @@ class MainActivity : Activity() {
         stopButton = stop
         val moveSwitchView = findViewById<Switch>(R.id.switch_move)
         val loggingSwitch = findViewById<Switch>(R.id.switch_logging)
-        val whiteSwitch = findViewById<Switch>(R.id.switch_white_text)
         val restoreSwitch = findViewById<Switch>(R.id.switch_restore)
         val autoBootSwitch = findViewById<Switch>(R.id.switch_autoboot)
         val sizeDown = findViewById<Button>(R.id.btn_size_down)
@@ -82,11 +86,9 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Logging ${if (checked) "enabled" else "disabled"}", Toast.LENGTH_SHORT).show()
         }
 
-        whiteSwitch.isChecked = prefs.getBoolean(Prefs.KEY_WHITE_TEXT, false)
-        whiteSwitch.setOnCheckedChangeListener { _, checked ->
-            prefs.setBoolean(Prefs.KEY_WHITE_TEXT, checked)
-            OverlayController.service?.setTextColor(checked)
-        }
+        overlayTextColor = prefs.getOverlayTextColor()
+        customTextColor = prefs.getCustomTextColor()
+        bindColorOptions()
 
         restoreSwitch.isChecked = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         restoreSwitch.setOnCheckedChangeListener { _, checked ->
@@ -127,7 +129,6 @@ class MainActivity : Activity() {
 
         // Tapping anywhere on a setting row toggles its switch.
         bindSwitchRow(R.id.row_move, moveSwitchView)
-        bindSwitchRow(R.id.row_white_text, whiteSwitch)
         bindSwitchRow(R.id.row_restore, restoreSwitch)
         bindSwitchRow(R.id.row_autoboot, autoBootSwitch)
         bindSwitchRow(R.id.row_logging, loggingSwitch)
@@ -154,6 +155,93 @@ class MainActivity : Activity() {
     private fun bindSwitchRow(rowId: Int, switch: Switch) {
         findViewById<View>(rowId).setOnClickListener { switch.toggle() }
     }
+
+    private fun bindColorOptions() {
+        val accent = themeColor(android.R.attr.colorAccent)
+        val secondaryText = themeColor(android.R.attr.textColorSecondary)
+        val density = resources.displayMetrics.density
+
+        fun style(view: TextView, fill: Int, selected: Boolean) {
+            view.isSelected = selected
+            if (!selected) {
+                view.setBackgroundResource(R.drawable.bg_theme_option)
+                view.setTextColor(secondaryText)
+                return
+            }
+            val text = if (Color.luminance(fill) > 0.5f) Color.BLACK else Color.WHITE
+            view.background = GradientDrawable().apply {
+                cornerRadius = 20 * density
+                setColor(fill)
+                setStroke((2 * density).toInt(), accent)
+            }
+            view.setTextColor(text)
+        }
+
+        val black = findViewById<TextView>(R.id.color_black)
+        val white = findViewById<TextView>(R.id.color_white)
+        val custom = findViewById<TextView>(R.id.color_custom)
+        val isCustom = overlayTextColor != Color.BLACK && overlayTextColor != Color.WHITE
+
+        style(black, Color.BLACK, overlayTextColor == Color.BLACK)
+        style(white, Color.WHITE, overlayTextColor == Color.WHITE)
+        style(custom, customTextColor, isCustom)
+
+        black.setOnClickListener { applyOverlayTextColor(Color.BLACK) }
+        white.setOnClickListener { applyOverlayTextColor(Color.WHITE) }
+        custom.setOnClickListener { showCustomColorDialog() }
+
+        findViewById<TextView>(R.id.tv_text_color_summary).text =
+            "#%06X".format(overlayTextColor and 0xFFFFFF)
+    }
+
+    private fun applyOverlayTextColor(color: Int) {
+        overlayTextColor = color
+        prefs.setOverlayTextColor(color)
+        OverlayController.service?.setTextColor(color)
+        bindColorOptions()
+    }
+
+    private fun showCustomColorDialog() {
+        val input = EditText(this).apply {
+            hint = "#RRGGBB"
+            setText("#%06X".format(customTextColor and 0xFFFFFF))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            setSelectAllOnFocus(true)
+        }
+        val container = FrameLayout(this).apply {
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(input)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Custom text color")
+            .setMessage("Enter a hex color such as #D60000.")
+            .setView(container)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Apply", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val color = parseHexColor(input.text.toString())
+                if (color == null) {
+                    input.error = "Use a hex color like #D60000"
+                } else {
+                    customTextColor = color
+                    prefs.setCustomTextColor(color)
+                    applyOverlayTextColor(color)
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun parseHexColor(raw: String): Int? {
+        val hex = raw.trim().removePrefix("#")
+        if (!hex.matches(Regex("[0-9a-fA-F]{6}"))) return null
+        return hex.toLong(16).toInt() or 0xFF000000.toInt()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun bindCollapsibleSection(
         headerId: Int,

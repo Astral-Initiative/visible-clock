@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - An About section at the top of the screen with the author credit and a clickable GitHub source-code link that offers to copy the URL or open it in a browser.
-- An App settings section with a theme choice: Auto (follow the system), AMOLED (true black), Dark or Light, applied immediately and remembered. The selected option previews the colors of the theme it applies.
+- An App settings section with a theme choice: Auto (follow the system), AMOLED, Dark or Light, applied immediately and remembered. The AMOLED option toggles between fixed true black and Auto AMOLED (true black only while the system is dark), and the selected option previews the colors of the theme it applies.
 - The Developer section can be collapsed, and it starts expanded in dev builds and collapsed in stable builds; both About and Developer remember their expanded state.
 
 ### Changed

@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -199,25 +200,41 @@ class MainActivity : Activity() {
         )
         options.forEach { (viewId, mode) ->
             val option = findViewById<TextView>(viewId)
-            option.isSelected = themeMode == mode
-            if (themeMode == mode) {
+            val selected = if (mode == THEME_AMOLED) {
+                themeMode == THEME_AMOLED || themeMode == THEME_AMOLED_AUTO
+            } else {
+                themeMode == mode
+            }
+            option.isSelected = selected
+            if (selected) {
                 // Preview the colors the option actually applies.
-                val (fill, text) = themePreview(mode)
+                val previewMode = if (mode == THEME_AMOLED) themeMode else mode
+                val (fill, text) = themePreview(previewMode)
                 option.background = GradientDrawable().apply {
                     cornerRadius = 20 * density
                     setColor(fill)
                     setStroke((2 * density).toInt(), accent)
                 }
                 option.setTextColor(text)
+                if (mode == THEME_AMOLED) {
+                    option.compoundDrawableTintList = ColorStateList.valueOf(text)
+                }
             }
             option.setOnClickListener {
-                if (themeMode == mode) return@setOnClickListener
-                prefs.setString(Prefs.KEY_THEME, mode)
+                // The AMOLED option cycles between fixed black and following the system.
+                val next = if (mode == THEME_AMOLED) {
+                    if (themeMode == THEME_AMOLED) THEME_AMOLED_AUTO else THEME_AMOLED
+                } else {
+                    mode
+                }
+                if (themeMode == next) return@setOnClickListener
+                prefs.setString(Prefs.KEY_THEME, next)
                 recreate()
             }
         }
         findViewById<TextView>(R.id.tv_theme_summary).text = when (themeMode) {
             THEME_AMOLED -> "True black (best on OLED screens)"
+            THEME_AMOLED_AUTO -> "Auto AMOLED: true black when the system is dark"
             THEME_DARK -> "Dark theme"
             THEME_LIGHT -> "Light theme"
             else -> "Follows the system theme"
@@ -228,12 +245,29 @@ class MainActivity : Activity() {
     private fun themePreview(mode: String): Pair<Int, Int> = when (mode) {
         THEME_LIGHT -> Color.WHITE to Color.BLACK
         THEME_AMOLED -> Color.BLACK to Color.WHITE
+        THEME_AMOLED_AUTO -> if (isSystemDark()) {
+            Color.BLACK to Color.WHITE
+        } else {
+            Color.WHITE to Color.BLACK
+        }
         THEME_DARK -> 0xFF211F26.toInt() to Color.WHITE
         else -> if (isSystemDark()) {
             0xFF211F26.toInt() to Color.WHITE
         } else {
             Color.WHITE to Color.BLACK
         }
+    }
+
+    private fun themeResId(mode: String): Int = when (mode) {
+        THEME_LIGHT -> R.style.Theme_VisibleClock_Light
+        THEME_DARK -> R.style.Theme_VisibleClock_Dark
+        THEME_AMOLED -> R.style.Theme_VisibleClock_Amoled
+        THEME_AMOLED_AUTO -> if (isSystemDark()) {
+            R.style.Theme_VisibleClock_Amoled
+        } else {
+            R.style.Theme_VisibleClock
+        }
+        else -> R.style.Theme_VisibleClock
     }
 
     private fun isSystemDark(): Boolean =
@@ -383,14 +417,8 @@ class MainActivity : Activity() {
 
         private const val THEME_AUTO = "auto"
         private const val THEME_AMOLED = "amoled"
+        private const val THEME_AMOLED_AUTO = "amoled_auto"
         private const val THEME_DARK = "dark"
         private const val THEME_LIGHT = "light"
-
-        private fun themeResId(mode: String): Int = when (mode) {
-            THEME_LIGHT -> R.style.Theme_VisibleClock_Light
-            THEME_DARK -> R.style.Theme_VisibleClock_Dark
-            THEME_AMOLED -> R.style.Theme_VisibleClock_Amoled
-            else -> R.style.Theme_VisibleClock
-        }
     }
 }

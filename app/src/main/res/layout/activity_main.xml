@@ -216,6 +216,9 @@
                             android:id="@+id/theme_amoled"
                             style="@style/ThemeOption"
                             android:layout_marginStart="6dp"
+                            android:drawableEnd="@drawable/ic_swap_horiz"
+                            android:drawablePadding="4dp"
+                            android:drawableTint="?android:attr/textColorSecondary"
                             android:text="AMOLED" />
 
                         <TextView

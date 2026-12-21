@@ -3,7 +3,18 @@
 > **Entirely AI-written project.** The code, fixes, tests, workflow, and documentation
 > in this repository were written by an AI agent. See [Disclaimer](#disclaimer) below.
 
+<div align="left">
+   
+[![Android](https://github.com/zianrust/visible-clock/actions/workflows/android.yml/badge.svg)](https://github.com/zianrust/visible-clock/actions/workflows/android.yml)
+
+</div>
+<div align="center">
+   
+ [![Android](https://img.shields.io/badge/Android-13(API_33)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://www.android.com/)
+   
 [![Get APK](https://img.shields.io/badge/Get%20APK-Releases-brightgreen?style=for-the-badge)](https://github.com/zianrust/visible-clock/releases)
+</div>
+
 
 Visible Clock is a small, offline Android app that draws a clock overlay on top of
 other apps. It shows exactly three lines: the 24-hour time (`15:49`), the uppercase

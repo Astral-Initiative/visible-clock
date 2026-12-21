@@ -7,6 +7,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -16,6 +19,7 @@ import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.transition.AutoTransition
 import android.transition.TransitionManager
+import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
@@ -185,6 +189,8 @@ class MainActivity : Activity() {
     }
 
     private fun bindThemeOptions() {
+        val accent = themeColor(android.R.attr.colorAccent)
+        val density = resources.displayMetrics.density
         val options = mapOf(
             R.id.theme_auto to THEME_AUTO,
             R.id.theme_amoled to THEME_AMOLED,
@@ -192,13 +198,22 @@ class MainActivity : Activity() {
             R.id.theme_light to THEME_LIGHT,
         )
         options.forEach { (viewId, mode) ->
-            findViewById<View>(viewId).apply {
-                isSelected = themeMode == mode
-                setOnClickListener {
-                    if (themeMode == mode) return@setOnClickListener
-                    prefs.setString(Prefs.KEY_THEME, mode)
-                    recreate()
+            val option = findViewById<TextView>(viewId)
+            option.isSelected = themeMode == mode
+            if (themeMode == mode) {
+                // Preview the colors the option actually applies.
+                val (fill, text) = themePreview(mode)
+                option.background = GradientDrawable().apply {
+                    cornerRadius = 20 * density
+                    setColor(fill)
+                    setStroke((2 * density).toInt(), accent)
                 }
+                option.setTextColor(text)
+            }
+            option.setOnClickListener {
+                if (themeMode == mode) return@setOnClickListener
+                prefs.setString(Prefs.KEY_THEME, mode)
+                recreate()
             }
         }
         findViewById<TextView>(R.id.tv_theme_summary).text = when (themeMode) {
@@ -207,6 +222,28 @@ class MainActivity : Activity() {
             THEME_LIGHT -> "Light theme"
             else -> "Follows the system theme"
         }
+    }
+
+    /** Background and text color an option would apply, used to preview it. */
+    private fun themePreview(mode: String): Pair<Int, Int> = when (mode) {
+        THEME_LIGHT -> Color.WHITE to Color.BLACK
+        THEME_AMOLED -> Color.BLACK to Color.WHITE
+        THEME_DARK -> 0xFF211F26.toInt() to Color.WHITE
+        else -> if (isSystemDark()) {
+            0xFF211F26.toInt() to Color.WHITE
+        } else {
+            Color.WHITE to Color.BLACK
+        }
+    }
+
+    private fun isSystemDark(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+    private fun themeColor(attrRes: Int): Int {
+        val value = TypedValue()
+        theme.resolveAttribute(attrRes, value, true)
+        return if (value.resourceId != 0) getColor(value.resourceId) else value.data
     }
 
     private fun bindSourceCodeLink() {

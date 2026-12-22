@@ -12,6 +12,7 @@
     <string name="about">About</string>
     <string name="about_author">Made by zianrust.</string>
     <string name="about_source">Source code is hosted on GitHub.</string>
+    <string name="about_license">Released into the public domain under the Unlicense.</string>
     <string name="source_code">Source code</string>
     <string name="source_code_link">%1$s is hosted on GitHub.</string>
 

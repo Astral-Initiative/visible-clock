@@ -85,6 +85,7 @@ class MainActivity : Activity() {
         customTextColor = prefs.getCustomTextColor()
         autoTextColor = prefs.isOverlayTextColorAuto()
         bindColorOptions()
+        bindClockFormatOptions()
 
         bindActionPair(
             R.id.restore_off,
@@ -231,6 +232,27 @@ class MainActivity : Activity() {
 
         findViewById<TextView>(R.id.tv_text_color_summary).text =
             if (autoTextColor) getString(R.string.color_auto) else getString(R.string.hex_color_format).format(overlayTextColor and 0xFFFFFF)
+    }
+
+    private fun bindClockFormatOptions() {
+        val options = mapOf(
+            R.id.clock_format_auto to OverlayService.CLOCK_FORMAT_AUTO,
+            R.id.clock_format_12 to OverlayService.CLOCK_FORMAT_12H,
+            R.id.clock_format_24 to OverlayService.CLOCK_FORMAT_24H,
+        )
+
+        fun render(selected: String) {
+            options.forEach { (id, mode) -> styleAction(findViewById(id), selected == mode) }
+        }
+
+        options.forEach { (id, mode) ->
+            findViewById<TextView>(id).setOnClickListener {
+                prefs.setString(OverlayService.KEY_CLOCK_FORMAT, mode)
+                render(mode)
+                OverlayController.service?.refitClock()
+            }
+        }
+        render(prefs.getString(OverlayService.KEY_CLOCK_FORMAT, OverlayService.CLOCK_FORMAT_AUTO))
     }
 
     private fun applyOverlayTextColor(auto: Boolean, color: Int) {

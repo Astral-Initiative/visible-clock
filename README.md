@@ -184,3 +184,6 @@ risk.
 
 Ordinary branch pushes do not create releases. The release job is the only job with
 `contents: write` permission.
+
+## License
+ This project is entirely AI-generated and is released under the Unlicense.

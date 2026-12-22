@@ -17,15 +17,17 @@
 
 
 Visible Clock is a small, offline Android app that draws a clock overlay on top of
-other apps. It shows exactly three lines: the 24-hour time (`15:49`), the uppercase
-weekday abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the
-system font and is larger than the weekday and date. Text is black on a transparent
-background by default, with a toggle for white text in dark mode.
+other apps. It shows exactly three lines: the time (`15:49` in 24-hour mode, or
+`3:49 PM` in 12-hour mode - Auto follows the system setting), the uppercase weekday
+abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the system
+font and is larger than the weekday and date. The text color is configurable (Auto
+follows the system light/dark mode, or pick Black, White or a custom hex color) on a
+transparent background.
 
 ## Requirements
 
 - Android 13 (API 33) or newer
-- JDK 17+ and Android SDK (compileSdk 36, build-tools) for command-line builds
+- JDK 17+ and Android SDK (compileSdk 37, build-tools) for command-line builds
 
 ## Setup and build
 
@@ -57,12 +59,12 @@ access and declares no `INTERNET` permission.
 
 ### Starting and stopping
 
-Open the app and press **Start Overlay**. Press **Stop Overlay** in the app to remove
-it. The overlay is placed at the top right in portrait, and its last position is
-remembered and restored the next time you start it. If the system temporarily hides
-the overlay for a secure app (for example a banking app), it can be automatically
-re-added when you leave that app. This is controlled by the **Restore overlay after
-secure apps** switch (enabled by default).
+Open the app and press **Start overlay**. Press **Stop** in the app to remove it. The
+overlay is placed at the top right in portrait, and its last position is remembered
+and restored the next time you start it. If the system temporarily hides the overlay
+for a secure app (for example a banking app), it can be automatically re-added when
+you leave that app. This is controlled by the **Restore after secure apps** setting
+(On by default).
 
 ### Auto-start after reboot
 
@@ -70,15 +72,14 @@ If the overlay was running when the device restarted, Visible Clock starts it ag
 automatically after boot. This also covers the quick-boot/power-on broadcasts some
 manufacturers send instead of (or in addition to) `BOOT_COMPLETED`.
 
-- The **Start overlay after reboot** switch controls this behaviour and is enabled by
-  default. Turn it off if you want the overlay to stay stopped after a reboot even
-  when it was running before.
+- The **Start after reboot** setting controls this behaviour and is On by default.
+  Turn it off if you want the overlay to stay stopped after a reboot even when it was
+  running before.
 - The running state is saved when the overlay is successfully shown and cleared when
-  you press **Stop Overlay** in the app, so an explicit stop is remembered across
-  reboots.
+  you press **Stop** in the app, so an explicit stop is remembered across reboots.
 - Auto-start only happens while the **Display over other apps** permission is still
   granted. If it was revoked, the overlay stays off after reboot; grant the permission
-  and press **Start Overlay** again.
+  and press **Start overlay** again.
 - Auto-start does not reopen the app's settings screen or request permission at boot;
   it silently skips restoration when the state or permission does not allow it.
 - Some manufacturers add their own *Auto-start* or battery-saving restriction for
@@ -87,36 +88,46 @@ manufacturers send instead of (or in addition to) `BOOT_COMPLETED`.
   settings.
 - Updating the app also restarts the overlay when it was running, independently of
   the **Start after reboot** setting.
+
 ### Overlay permission
 
 Drawing over other apps requires the `SYSTEM_ALERT_WINDOW` special-app permission.
-Pressing **Start Overlay** without it shows a short explanation and opens the standard
+Pressing **Start overlay** without it shows a short explanation and opens the standard
 Android settings screen for overlay permission. Grant the permission for Visible
-Clock and return to the app, then press **Start Overlay** again. If you deny it, the
+Clock and return to the app, then press **Start overlay** again. If you deny it, the
 overlay will not be shown; you can grant it later under *Settings → Apps → Visible
 Clock → Special app access → Display over other apps*.
 
-### Move mode and resizing
+### Move mode
 
 - In normal mode the overlay has `FLAG_NOT_TOUCHABLE`: clicks and touches pass
   through to the app underneath. The window is also `FLAG_NOT_FOCUSABLE`, so the
   soft keyboard and system navigation gestures keep working in the app below.
-- Enable **Move Mode** with the switch in the app (or the Quick Settings tile) to
-  make the overlay accept touches, then drag it to a new position.
-- **Double-tap the overlay in Move Mode to turn Move Mode off** — no need to reopen
-  the app. A brief on-screen message confirms it, even when the app is in the
-  background. You can also disable it with the in-app switch or the tile.
-- The **-** and **+** buttons resize the overlay window: each press changes both
-  width and height by 40 dp, down to a 120 dp minimum. The window stays anchored to
-  the top right, so growing it extends it leftwards and the clock appears to shift
-  horizontally. Position, size, and move-mode state are saved locally.
+- Enable **Move mode** in the app (On/Off) or with the Quick Settings tile to make
+  the overlay accept touches, then drag it anywhere. The draggable area is
+  highlighted while move mode is on.
+- Dragging is bounded so the clock stays fully on screen, and **Snap to edges**
+  (On by default) animates it to the nearest screen edge when you let go.
+- **Double-tap the overlay in move mode to turn it off** - no need to reopen the
+  app. A brief on-screen message confirms it, even when the app is in the
+  background.
+- The overlay window wraps the clock, so there is no invisible touch area around
+  it. Position and move-mode state are saved locally.
 
-### Text color and theme
+### Appearance
 
-The overlay's text color is chosen under **Overlay settings → Text color**: **Auto**
-(follows the light/dark system theme), **Black/White** (one pill that swaps between
-them), or **Custom**, which accepts a hex color such as `#D60000`. The setting is
-remembered between launches.
+Under **Overlay settings → Appearance**:
+
+- **Text color:** Auto (follows the light/dark system theme), Black/White (one pill
+  that swaps between them), or Custom (a hex color such as `#D60000`).
+- **Clock format:** Auto (follows the system 12/24-hour setting), 12 (with AM/PM),
+  or 24.
+- **AM/PM marker:** show or hide the marker in 12-hour mode; it is drawn smaller
+  than the time.
+- **Text alignment:** one pill cycling Auto, Left, Center and Right. Auto follows
+  the clock's position on screen.
+- **Clock size:** a slider from 0.5x to 2.0x that scales all three lines; the
+  overlay shrinks automatically if the clock would not fit the screen.
 
 The app's own appearance is set under **App settings → Theme**: **Auto** follows
 the system, **Dark** and **Light** force one mode, and **AMOLED** uses true black.
@@ -124,9 +135,13 @@ Tapping **AMOLED** again switches between fixed true black and **Auto AMOLED**
 (true black only while the system is dark). The theme is applied immediately and
 remembered between launches.
 
+**Backup** under **App settings** saves every setting to a JSON file through the
+system file picker, and **Restore** loads one back (the running overlay picks the
+restored settings up, including the clock position).
+
 ### Logging
 
-The app has an **Enable logging** switch in its settings. It is enabled by default
+The app has an **Enable logging** setting (On/Off). It is enabled by default
 when the build's `versionName` ends with `-dev` (for example `0.1.0-dev`) and is off
 by default for stable releases. The setting is remembered between launches. Logs use
 the `VisibleClock` tag and can be read with:
@@ -141,11 +156,12 @@ move mode, and any uncaught exception (with stack trace).
 ### Quick Settings tile
 
 A **Move Mode** Quick Settings tile is also provided as an alternative to the in-app
-switch. Android does not add custom tiles automatically: to use it, open Quick
+setting. Android does not add custom tiles automatically: to use it, open Quick
 Settings, choose *Edit tiles* (or the pencil/edit button), and add **Move Mode** from
-the available tiles (you can use the search field). Then tap the tile to toggle move mode on and off. The in-app
-switch always works regardless of whether you add the tile. The tile state also
-follows changes made from the app or by double-tapping the overlay.
+the available tiles (you can use the search field). Then tap the tile to toggle move
+mode on and off. The in-app setting always works regardless of whether you add the
+tile. The tile state also follows changes made from the app or by double-tapping the
+overlay.
 
 ## Signing certificate
 
@@ -184,6 +200,10 @@ risk.
 
 Ordinary branch pushes do not create releases. The release job is the only job with
 `contents: write` permission.
+
+## Roadmap
+
+Planned ideas are tracked in [ROADMAP.md](ROADMAP.md).
 
 ## License
  This project is entirely AI-generated and is released under the Unlicense.

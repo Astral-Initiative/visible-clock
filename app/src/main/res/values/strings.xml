@@ -17,7 +17,19 @@
     <string name="source_code_link">%1$s is hosted on GitHub.</string>
 
     <!-- Overlay settings -->
-    <string name="overlay_settings">Overlay settings</string>
+    <string name="overlay">Overlay</string>
+    <string name="appearance">Appearance</string>
+    <string name="snap_to_edges">Snap to edges</string>
+    <string name="snap_to_edges_summary">Stick the clock to the screen edge when released</string>
+    <string name="text_alignment">Text alignment</string>
+    <string name="alignment_auto">Auto</string>
+    <string name="alignment_left">Left</string>
+    <string name="alignment_center">Center</string>
+    <string name="alignment_right">Right</string>
+    <string name="alignment_summary_auto">Follows the clock\'s position</string>
+    <string name="alignment_summary_left">Text aligned to the left</string>
+    <string name="alignment_summary_center">Text centered</string>
+    <string name="alignment_summary_right">Text aligned to the right</string>
     <string name="move_mode">Move mode</string>
     <string name="move_mode_tile">Move Mode</string>
     <string name="move_mode_summary">Drag the clock anywhere on the screen</string>
@@ -27,6 +39,8 @@
     <string name="clock_format_auto">Auto</string>
     <string name="clock_format_12">12</string>
     <string name="clock_format_24">24</string>
+    <string name="meridiem_marker">AM/PM marker</string>
+    <string name="meridiem_marker_summary">Only used by the 12-hour clock</string>
     <string name="color_auto">Auto</string>
     <string name="color_black">Black</string>
     <string name="color_white">White</string>
@@ -51,6 +65,19 @@
     <string name="theme_amoled_description">AMOLED, tap to follow the system</string>
     <string name="theme_amoled_auto_description">Auto AMOLED, tap to keep true black always</string>
 
+    <!-- Backup -->
+    <string name="backup">Backup</string>
+    <string name="backup_summary">Save or restore all settings as a JSON file</string>
+    <string name="backup_action">Back up</string>
+    <string name="restore_action">Restore</string>
+    <string name="backup_saved">Settings backed up</string>
+    <string name="backup_failed">Backup failed: %1$s</string>
+    <plurals name="restore_done">
+        <item quantity="one">Restored %1$d setting</item>
+        <item quantity="other">Restored %1$d settings</item>
+    </plurals>
+    <string name="restore_failed">Restore failed: %1$s</string>
+
     <!-- Developer -->
     <string name="developer">Developer</string>
     <string name="enable_logging">Enable logging</string>
@@ -64,9 +91,8 @@
     <string name="move_mode_off">Move mode off</string>
 
     <!-- Bottom panel -->
-    <string name="overlay_size">Overlay size</string>
-    <string name="make_overlay_smaller">Make the overlay smaller</string>
-    <string name="make_overlay_larger">Make the overlay larger</string>
+    <string name="clock_size">Clock size</string>
+    <string name="clock_size_summary" translatable="false">%1$.2f× (time %2$d sp)</string>
     <string name="stop">Stop</string>
     <string name="start_overlay">Start overlay</string>
     <string name="overlay_running">Overlay running</string>
@@ -91,12 +117,9 @@
     <string name="could_not_open_settings">Could not open Settings: %1$s</string>
 
     <!-- Not translated: symbols and machine-readable formats -->
-    <string name="minus" translatable="false">\u2212</string>
-    <string name="plus" translatable="false">+</string>
     <string name="text_color_preview" translatable="false">#000000</string>
-    <string name="overlay_size_preview" translatable="false">320 \u00d7 180 dp</string>
-    <string name="size_summary" translatable="false">%1$d \u00d7 %2$d dp</string>
     <string name="hex_color_hint" translatable="false">#RRGGBB</string>
     <string name="hex_color_format" translatable="false">#%06X</string>
+    <string name="backup_file_name" translatable="false">visible-clock-settings.json</string>
 
 </resources>

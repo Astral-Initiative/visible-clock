@@ -10,15 +10,21 @@ object ClockFormat {
 
     private val TIME_FORMAT_24H = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
     private val TIME_FORMAT_12H = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+    private val TIME_FORMAT_12H_NO_MERIDIEM = DateTimeFormatter.ofPattern("h:mm", Locale.US)
     private val DATE_FORMAT = DateTimeFormatter.ofPattern("d MMM yy", Locale.US)
 
     fun clockTime(
         now: Instant = Instant.now(),
         zone: ZoneId = ZoneId.systemDefault(),
         use24Hour: Boolean = true,
+        showMeridiem: Boolean = true,
     ): String {
         // Avoid java.time.*#ofInstant(Instant,ZoneId) (Java 9); not present on Android 13.
-        val format = if (use24Hour) TIME_FORMAT_24H else TIME_FORMAT_12H
+        val format = when {
+            use24Hour -> TIME_FORMAT_24H
+            showMeridiem -> TIME_FORMAT_12H
+            else -> TIME_FORMAT_12H_NO_MERIDIEM
+        }
         return now.atZone(zone).toLocalTime().format(format)
     }
 

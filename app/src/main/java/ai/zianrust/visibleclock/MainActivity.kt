@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -13,6 +14,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.text.InputType
 import android.text.SpannableString
@@ -27,8 +29,11 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
 
@@ -55,13 +60,19 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         VisibleClockLog.d("MainActivity onCreate")
+        savedInstanceState?.getInt(KEY_SCROLL_Y, 0)?.let { scrollY ->
+            if (scrollY > 0) {
+                findViewById<ScrollView>(R.id.settings_scroll).post {
+                    findViewById<ScrollView>(R.id.settings_scroll).scrollTo(0, scrollY)
+                }
+            }
+        }
 
         val start = findViewById<Button>(R.id.btn_start)
         val stop = findViewById<Button>(R.id.btn_stop)
         startButton = start
         stopButton = stop
-        val sizeDown = findViewById<Button>(R.id.btn_size_down)
-        val sizeUp = findViewById<Button>(R.id.btn_size_up)
+        val sizeSeek = findViewById<SeekBar>(R.id.size_seek)
 
         val moveMode = prefs.getBoolean(OverlayService.KEY_MOVE_MODE, false)
         OverlayController.setMoveModeEnabled(moveMode)
@@ -86,6 +97,14 @@ class MainActivity : Activity() {
         autoTextColor = prefs.isOverlayTextColorAuto()
         bindColorOptions()
         bindClockFormatOptions()
+        bindActionPair(
+            R.id.meridiem_off,
+            R.id.meridiem_on,
+            prefs.getBoolean(Prefs.KEY_SHOW_MERIDIEM, true),
+        ) { enabled ->
+            prefs.setBoolean(Prefs.KEY_SHOW_MERIDIEM, enabled)
+            OverlayController.service?.setShowMeridiem(enabled)
+        }
 
         bindActionPair(
             R.id.restore_off,
@@ -105,8 +124,18 @@ class MainActivity : Activity() {
             VisibleClockLog.d("Auto-boot after reboot set to $enabled")
         }
 
-        val sizeText = findViewById<TextView>(R.id.tv_size)
-        updateSizeText(sizeText)
+        bindActionPair(
+            R.id.snap_off,
+            R.id.snap_on,
+            prefs.getBoolean(Prefs.KEY_EDGE_SNAP, true),
+        ) { enabled ->
+            prefs.setBoolean(Prefs.KEY_EDGE_SNAP, enabled)
+            OverlayController.service?.setEdgeSnap(enabled)
+        }
+
+        bindAlignment()
+
+        bindClockSizeControl(sizeSeek)
 
         start.setOnClickListener { onStartClicked() }
         stop.setOnClickListener {
@@ -121,15 +150,13 @@ class MainActivity : Activity() {
                 Toast.makeText(this, getString(R.string.failed_to_stop_overlay, t.message), Toast.LENGTH_LONG).show()
             }
         }
-        sizeDown.setOnClickListener { changeSize(-DEFAULT_SIZE_STEP_DP) }
-        sizeUp.setOnClickListener { changeSize(DEFAULT_SIZE_STEP_DP) }
 
         bindCollapsibleSection(
             R.id.header_about,
             R.id.content_about,
             R.id.chevron_about,
             Prefs.KEY_ABOUT_EXPANDED,
-            expandedByDefault = true,
+            expandedByDefault = false,
         )
         bindCollapsibleSection(
             R.id.header_developer,
@@ -140,6 +167,8 @@ class MainActivity : Activity() {
         )
         bindSourceCodeLink()
         bindThemeOptions()
+        findViewById<TextView>(R.id.backup_settings).setOnClickListener { requestBackup() }
+        findViewById<TextView>(R.id.restore_settings).setOnClickListener { requestRestore() }
         OverlayController.addRunningListener(runningUiListener)
     }
 
@@ -253,6 +282,108 @@ class MainActivity : Activity() {
             }
         }
         render(prefs.getString(OverlayService.KEY_CLOCK_FORMAT, OverlayService.CLOCK_FORMAT_AUTO))
+    }
+
+    private fun requestBackup() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, getString(R.string.backup_file_name))
+        }
+        startActivityForResult(intent, REQUEST_BACKUP)
+    }
+
+    private fun requestRestore() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+        }
+        startActivityForResult(intent, REQUEST_RESTORE)
+    }
+
+    @Deprecated("Plain Activity has no Activity Result API without AndroidX.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK) return
+        val uri = pickedDocumentUri(data) ?: return
+        when (requestCode) {
+            REQUEST_BACKUP -> try {
+                contentResolver.openOutputStream(uri)?.use { output ->
+                    output.write(prefs.exportJson().toByteArray())
+                }
+                Toast.makeText(this, R.string.backup_saved, Toast.LENGTH_SHORT).show()
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Backup failed", t)
+                Toast.makeText(this, getString(R.string.backup_failed, t.message), Toast.LENGTH_LONG).show()
+            }
+
+            REQUEST_RESTORE -> try {
+                val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error("Empty file")
+                val restored = prefs.importJson(raw)
+                OverlayController.service?.reloadSettings()
+                Toast.makeText(
+                    this,
+                    resources.getQuantityString(R.plurals.restore_done, restored, restored),
+                    Toast.LENGTH_SHORT,
+                ).show()
+                recreate()
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Restore failed", t)
+                Toast.makeText(this, getString(R.string.restore_failed, t.message), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    /**
+     * Only accepts a content URI served by a document provider: any app can
+     * answer the picker intent, so the result is not trusted blindly.
+     */
+    private fun pickedDocumentUri(data: Intent?): Uri? {
+        val uri = data?.data ?: return null
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
+        if (!DocumentsContract.isDocumentUri(this, uri)) return null
+        return uri
+    }
+
+    private fun bindAlignment() {
+        val pill = findViewById<TextView>(R.id.align_pill)
+        val summary = findViewById<TextView>(R.id.tv_align_summary)
+        var mode = prefs.getString(Prefs.KEY_CLOCK_ALIGN, OverlayService.ALIGN_AUTO)
+
+        fun label(value: String): Int = when (value) {
+            OverlayService.ALIGN_LEFT -> R.string.alignment_left
+            OverlayService.ALIGN_CENTER -> R.string.alignment_center
+            OverlayService.ALIGN_RIGHT -> R.string.alignment_right
+            else -> R.string.alignment_auto
+        }
+
+        fun description(value: String): Int = when (value) {
+            OverlayService.ALIGN_LEFT -> R.string.alignment_summary_left
+            OverlayService.ALIGN_CENTER -> R.string.alignment_summary_center
+            OverlayService.ALIGN_RIGHT -> R.string.alignment_summary_right
+            else -> R.string.alignment_summary_auto
+        }
+
+        fun next(value: String): String = when (value) {
+            OverlayService.ALIGN_AUTO -> OverlayService.ALIGN_LEFT
+            OverlayService.ALIGN_LEFT -> OverlayService.ALIGN_CENTER
+            OverlayService.ALIGN_CENTER -> OverlayService.ALIGN_RIGHT
+            else -> OverlayService.ALIGN_AUTO
+        }
+
+        fun render(value: String) {
+            pill.text = getString(label(value))
+            summary.text = getString(description(value))
+        }
+
+        render(mode)
+        pill.setOnClickListener {
+            mode = next(mode)
+            prefs.setString(Prefs.KEY_CLOCK_ALIGN, mode)
+            OverlayController.service?.setAlignment(mode)
+            render(mode)
+        }
     }
 
     private fun applyOverlayTextColor(auto: Boolean, color: Int) {
@@ -536,28 +667,50 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun changeSize(delta: Int) {
-        val width = (prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP) + delta)
-            .coerceAtLeast(MIN_SIZE_DP)
-        val height = (prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP) + delta)
-            .coerceAtLeast(MIN_SIZE_DP)
-        VisibleClockLog.d("Resizing overlay to ${width}x${height} dp")
-        prefs.setInt(OverlayService.KEY_SIZE_WIDTH, width)
-        prefs.setInt(OverlayService.KEY_SIZE_HEIGHT, height)
-        try {
-            OverlayController.service?.setSize(width, height)
-        } catch (t: Throwable) {
-            VisibleClockLog.e("Failed to resize overlay", t)
+    private fun bindClockSizeControl(seek: SeekBar) {
+        seek.min = 0
+        seek.max = ((OverlayService.MAX_SCALE - OverlayService.MIN_SCALE) * 100).roundToInt()
+        seek.progress = ((prefs.getClockScale() - OverlayService.MIN_SCALE) * 100)
+            .roundToInt()
+            .coerceIn(0, seek.max)
+
+        fun render(progress: Int, commit: Boolean) {
+            val scale = (OverlayService.MIN_SCALE + progress / 100f)
+                .coerceIn(OverlayService.MIN_SCALE, OverlayService.MAX_SCALE)
+            findViewById<TextView>(R.id.tv_size).text = getString(
+                R.string.clock_size_summary,
+                scale,
+                (OverlayService.BASE_TIME_TEXT_SP * scale).roundToInt(),
+            )
+            if (commit) prefs.setFloat(Prefs.KEY_CLOCK_SCALE, scale)
+            try {
+                // Live preview while dragging; persist and re-clamp once released.
+                OverlayController.service?.setClockScale(scale, commit)
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Failed to resize clock", t)
+            }
         }
-        updateSizeText(findViewById(R.id.tv_size))
+
+        render(seek.progress, commit = false)
+
+        seek.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (fromUser) render(progress, commit = false)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(seekBar: SeekBar) =
+                    render(seekBar.progress, commit = true)
+            },
+        )
     }
 
-    private fun updateSizeText(view: TextView) {
-        view.text = getString(
-            R.string.size_summary,
-            prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP),
-            prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP),
-        )
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // A theme change recreates the activity; keep the settings scroll position.
+        outState.putInt(KEY_SCROLL_Y, findViewById<ScrollView>(R.id.settings_scroll).scrollY)
     }
 
     override fun onDestroy() {
@@ -567,9 +720,10 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val DEFAULT_SIZE_STEP_DP = 40
-        const val MIN_SIZE_DP = 120
         private const val REQUEST_NOTIFICATIONS = 1
+        private const val REQUEST_BACKUP = 2
+        private const val REQUEST_RESTORE = 3
+        private const val KEY_SCROLL_Y = "settingsScrollY"
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 
         private const val THEME_AUTO = "auto"

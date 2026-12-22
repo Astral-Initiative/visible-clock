@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Quick settings tile: the layered clock from the launcher icon,
+     reduced to monochrome shapes that survive the system tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M12,2L11,3V11H3L2,12L3,13H11V21L12,22L13,21V13H21L22,12L21,11H13V3L12,2Z" />
+        android:pathData="M9.5,3.5a6,6 0 1,0 0,12a6,6 0 1,0 0,-12"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:fillColor="@android:color/transparent" />
+
+    <path
+        android:pathData="M14,7a7,7 0 1,0 0,14a7,7 0 1,0 0,-14"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:fillColor="@android:color/transparent" />
+
+    <path
+        android:pathData="M14,14L11.8,12.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+
+    <path
+        android:pathData="M14,14L16.8,11.9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
 </vector>

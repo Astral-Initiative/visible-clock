@@ -15,12 +15,19 @@ class MoveModeTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
+        OverlayController.tileRefresh = { updateTile() }
         updateTile()
+    }
+
+    override fun onStopListening() {
+        OverlayController.tileRefresh = null
+        super.onStopListening()
     }
 
     private fun updateTile() {
         val tile = qsTile ?: return
         val enabled = Prefs(this).getBoolean(OverlayService.KEY_MOVE_MODE, OverlayController.moveMode)
+        VisibleClockLog.d("Tile update: move mode enabled=$enabled")
         tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.updateTile()
     }

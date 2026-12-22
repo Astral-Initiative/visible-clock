@@ -31,6 +31,11 @@ class Prefs(context: Context) {
         sp.edit().putFloat(key, value).apply()
     }
 
+    /** Clears every stored setting, returning the app to its defaults. */
+    fun reset() {
+        sp.edit().clear().apply()
+    }
+
     /**
      * Clock text scale. Migrates the retired window width the first time:
      * a 320 dp wide overlay was the old default and maps to 1x.

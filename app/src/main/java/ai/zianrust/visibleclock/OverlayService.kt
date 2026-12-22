@@ -413,8 +413,24 @@ class OverlayService : Service() {
         showMeridiem = prefs.getBoolean(Prefs.KEY_SHOW_MERIDIEM, true)
     }
 
-    fun setAutoRestore(enabled: Boolean) {
-        autoRestore = enabled
+    /** Re-reads persisted settings, for example after restoring a backup. */
+    fun reloadSettings() {
+        textColor = prefs.getOverlayTextColor()
+        autoTextColor = prefs.isOverlayTextColorAuto()
+        autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
+        syncClockFromPrefs()
+        windowParams?.let { params ->
+            params.x = prefs.getInt(KEY_POS_X, 0)
+            params.y = prefs.getInt(KEY_POS_Y, 0)
+        }
+        applyTextColor()
+        applyClockScale()
+        applyAlignment()
+        clampPositionAndUpdate()
+        VisibleClockLog.d("Settings reloaded")
+    }
+
+    fun setAutoRestore(enabled: Boolean) {        autoRestore = enabled
         prefs.setBoolean(Prefs.KEY_AUTO_RESTORE, enabled)
         attachBlockedLogged = false
         VisibleClockLog.d("Auto-restore set to $enabled")

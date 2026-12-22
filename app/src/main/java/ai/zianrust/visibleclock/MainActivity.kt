@@ -165,6 +165,8 @@ class MainActivity : Activity() {
         )
         bindSourceCodeLink()
         bindThemeOptions()
+        findViewById<TextView>(R.id.backup_settings).setOnClickListener { requestBackup() }
+        findViewById<TextView>(R.id.restore_settings).setOnClickListener { requestRestore() }
         OverlayController.addRunningListener(runningUiListener)
     }
 
@@ -278,6 +280,57 @@ class MainActivity : Activity() {
             }
         }
         render(prefs.getString(OverlayService.KEY_CLOCK_FORMAT, OverlayService.CLOCK_FORMAT_AUTO))
+    }
+
+    private fun requestBackup() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, getString(R.string.backup_file_name))
+        }
+        startActivityForResult(intent, REQUEST_BACKUP)
+    }
+
+    private fun requestRestore() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+        }
+        startActivityForResult(intent, REQUEST_RESTORE)
+    }
+
+    @Deprecated("Plain Activity has no Activity Result API without AndroidX.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        when (requestCode) {
+            REQUEST_BACKUP -> try {
+                contentResolver.openOutputStream(uri)?.use { output ->
+                    output.write(prefs.exportJson().toByteArray())
+                }
+                Toast.makeText(this, R.string.backup_saved, Toast.LENGTH_SHORT).show()
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Backup failed", t)
+                Toast.makeText(this, getString(R.string.backup_failed, t.message), Toast.LENGTH_LONG).show()
+            }
+
+            REQUEST_RESTORE -> try {
+                val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error("Empty file")
+                val restored = prefs.importJson(raw)
+                OverlayController.service?.reloadSettings()
+                Toast.makeText(
+                    this,
+                    resources.getQuantityString(R.plurals.restore_done, restored, restored),
+                    Toast.LENGTH_SHORT,
+                ).show()
+                recreate()
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Restore failed", t)
+                Toast.makeText(this, getString(R.string.restore_failed, t.message), Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun bindAlignment() {
@@ -655,6 +708,8 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_NOTIFICATIONS = 1
+        private const val REQUEST_BACKUP = 2
+        private const val REQUEST_RESTORE = 3
         private const val KEY_SCROLL_Y = "settingsScrollY"
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 

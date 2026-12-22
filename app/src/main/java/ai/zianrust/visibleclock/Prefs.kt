@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
+import org.json.JSONObject
 
 class Prefs(context: Context) {
 
@@ -39,6 +40,38 @@ class Prefs(context: Context) {
             ?: (getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP).toFloat() /
                 OverlayService.DEFAULT_WIDTH_DP)
                 .coerceIn(OverlayService.MIN_SCALE, OverlayService.MAX_SCALE)
+
+    /** All settings as JSON, for the backup action. */
+    fun exportJson(): String {
+        val json = JSONObject()
+        sp.all.forEach { (key, value) ->
+            when (value) {
+                is Boolean, is Int, is Float, is String, is Long -> json.put(key, value)
+                else -> Unit
+            }
+        }
+        return json.toString(2)
+    }
+
+    /** Applies a backup made by [exportJson]; returns how many settings were restored. */
+    fun importJson(raw: String): Int {
+        val json = JSONObject(raw)
+        val editor = sp.edit()
+        var restored = 0
+        json.keys().forEach { key ->
+            when (val value = json.get(key)) {
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Double -> editor.putFloat(key, value.toFloat())
+                is String -> editor.putString(key, value)
+                is Long -> editor.putLong(key, value)
+                else -> return@forEach
+            }
+            restored++
+        }
+        editor.apply()
+        return restored
+    }
 
     fun setInt(key: String, value: Int) {
         sp.edit().putInt(key, value).apply()

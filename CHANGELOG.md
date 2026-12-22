@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clock size slider (0.5x-2.0x) and a text alignment choice (Auto, Left, Center, Right) for the overlay.
 - Edge snapping with an On/Off toggle: the clock animates to the nearest screen edge when released.
 - A setting to hide the AM/PM marker; in 12-hour mode it is now drawn smaller than the time.
+- Backup and restore of all settings as a JSON file, from the App settings card.
 
 ### Changed
 

@@ -25,7 +25,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Visible Clock"
+                android:text="@string/app_name"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -34,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="A clock that stays on top of your apps."
+                android:text="@string/app_subtitle"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="14sp" />
 
@@ -51,11 +51,12 @@
                         style="@style/SectionLabel"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="About" />
+                        android:text="@string/about" />
 
                     <ImageView
                         android:id="@+id/chevron_about"
-                        style="@style/SectionChevron" />
+                        style="@style/SectionChevron"
+                        android:importantForAccessibility="no" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -70,12 +71,12 @@
 
                     <TextView
                         style="@style/AboutText"
-                        android:text="Made by zianrust." />
+                        android:text="@string/about_author" />
 
                     <TextView
                         android:id="@+id/about_source"
                         style="@style/AboutText"
-                        android:text="Source code is hosted on GitHub."
+                        android:text="@string/about_source"
                         android:textColorHighlight="@android:color/transparent"
                         android:textColorLink="?android:attr/colorAccent" />
                 </LinearLayout>
@@ -87,7 +88,7 @@
 
                     <TextView
                         style="@style/SectionLabel"
-                        android:text="Overlay settings" />
+                        android:text="@string/overlay_settings" />
                 </LinearLayout>
 
                 <LinearLayout style="@style/SettingsGroup">
@@ -103,11 +104,11 @@
 
                         <TextView
                             style="@style/SettingTitle"
-                            android:text="Move mode" />
+                            android:text="@string/move_mode" />
 
                         <TextView
                             style="@style/SettingSummary"
-                            android:text="Drag the clock anywhere on the screen" />
+                            android:text="@string/move_mode_summary" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -118,13 +119,13 @@
                             <TextView
                                 android:id="@+id/move_off"
                                 style="@style/SettingAction"
-                                android:text="Off" />
+                                android:text="@string/off" />
 
                             <TextView
                                 android:id="@+id/move_on"
                                 style="@style/SettingAction"
                                 android:layout_marginStart="8dp"
-                                android:text="On" />
+                                android:text="@string/on" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -139,12 +140,12 @@
 
                         <TextView
                             style="@style/SettingTitle"
-                            android:text="Text color" />
+                            android:text="@string/text_color" />
 
                         <TextView
                             android:id="@+id/tv_text_color_summary"
                             style="@style/SettingSummary"
-                            android:text="#000000" />
+                            android:text="@string/text_color_preview" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -155,7 +156,7 @@
                             <TextView
                                 android:id="@+id/color_auto"
                                 style="@style/ThemeOption"
-                                android:text="Auto" />
+                                android:text="@string/color_auto" />
 
                             <LinearLayout
                                 android:id="@+id/color_bw"
@@ -165,18 +166,19 @@
                                 <TextView
                                     android:id="@+id/color_bw_label"
                                     style="@style/ThemeOptionLabel"
-                                    android:text="Black/White" />
+                                    android:text="@string/color_black_white" />
 
                                 <ImageView
                                     android:id="@+id/color_bw_hint"
-                                    style="@style/ThemeOptionHint" />
+                                    style="@style/ThemeOptionHint"
+                                    android:importantForAccessibility="no" />
                             </LinearLayout>
 
                             <TextView
                                 android:id="@+id/color_custom"
                                 style="@style/ThemeOption"
                                 android:layout_marginStart="4dp"
-                                android:text="Custom" />
+                                android:text="@string/color_custom" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -191,11 +193,11 @@
 
                         <TextView
                             style="@style/SettingTitle"
-                            android:text="Restore after secure apps" />
+                            android:text="@string/restore_after_secure_apps" />
 
                         <TextView
                             style="@style/SettingSummary"
-                            android:text="Bring the overlay back when an app hides it" />
+                            android:text="@string/restore_after_secure_apps_summary" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -206,13 +208,13 @@
                             <TextView
                                 android:id="@+id/restore_off"
                                 style="@style/SettingAction"
-                                android:text="Off" />
+                                android:text="@string/off" />
 
                             <TextView
                                 android:id="@+id/restore_on"
                                 style="@style/SettingAction"
                                 android:layout_marginStart="8dp"
-                                android:text="On" />
+                                android:text="@string/on" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -227,11 +229,11 @@
 
                         <TextView
                             style="@style/SettingTitle"
-                            android:text="Start after reboot" />
+                            android:text="@string/start_after_reboot" />
 
                         <TextView
                             style="@style/SettingSummary"
-                            android:text="Restore the overlay if it was running" />
+                            android:text="@string/start_after_reboot_summary" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -242,13 +244,13 @@
                             <TextView
                                 android:id="@+id/autoboot_off"
                                 style="@style/SettingAction"
-                                android:text="Off" />
+                                android:text="@string/off" />
 
                             <TextView
                                 android:id="@+id/autoboot_on"
                                 style="@style/SettingAction"
                                 android:layout_marginStart="8dp"
-                                android:text="On" />
+                                android:text="@string/on" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -260,7 +262,7 @@
 
                     <TextView
                         style="@style/SectionLabel"
-                        android:text="App settings" />
+                        android:text="@string/app_settings" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -274,12 +276,12 @@
 
                     <TextView
                         style="@style/SettingTitle"
-                        android:text="Theme" />
+                        android:text="@string/theme" />
 
                     <TextView
                         android:id="@+id/tv_theme_summary"
                         style="@style/SettingSummary"
-                        android:text="Follows the system theme" />
+                        android:text="@string/theme_summary_auto" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -290,7 +292,7 @@
                         <TextView
                             android:id="@+id/theme_auto"
                             style="@style/ThemeOption"
-                            android:text="Auto" />
+                            android:text="@string/color_auto" />
 
                         <LinearLayout
                             android:id="@+id/theme_amoled"
@@ -300,24 +302,25 @@
                             <TextView
                                 android:id="@+id/theme_amoled_label"
                                 style="@style/ThemeOptionLabel"
-                                android:text="AMOLED" />
+                                android:text="@string/theme_amoled" />
 
                             <ImageView
                                 android:id="@+id/theme_amoled_hint"
-                                style="@style/ThemeOptionHint" />
+                                style="@style/ThemeOptionHint"
+                                android:importantForAccessibility="no" />
                         </LinearLayout>
 
                         <TextView
                             android:id="@+id/theme_dark"
                             style="@style/ThemeOption"
                             android:layout_marginStart="4dp"
-                            android:text="Dark" />
+                            android:text="@string/theme_dark" />
 
                         <TextView
                             android:id="@+id/theme_light"
                             style="@style/ThemeOption"
                             android:layout_marginStart="4dp"
-                            android:text="Light" />
+                            android:text="@string/theme_light" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -337,53 +340,48 @@
                         style="@style/SectionLabel"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Developer" />
+                        android:text="@string/developer" />
 
                     <ImageView
                         android:id="@+id/chevron_developer"
-                        style="@style/SectionChevron" />
+                        style="@style/SectionChevron"
+                        android:importantForAccessibility="no" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/content_developer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="@string/enable_logging" />
+
+                    <TextView
+                        style="@style/SettingSummary"
+                        android:text="@string/enable_logging_summary" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingStart="16dp"
-                        android:paddingTop="12dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="12dp">
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
 
                         <TextView
-                            style="@style/SettingTitle"
-                            android:text="Enable logging" />
+                            android:id="@+id/logging_off"
+                            style="@style/SettingAction"
+                            android:text="@string/off" />
 
                         <TextView
-                            style="@style/SettingSummary"
-                            android:text="On by default in dev builds" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/logging_off"
-                                style="@style/SettingAction"
-                                android:text="Off" />
-
-                            <TextView
-                                android:id="@+id/logging_on"
-                                style="@style/SettingAction"
-                                android:layout_marginStart="8dp"
-                                android:text="On" />
-                        </LinearLayout>
+                            android:id="@+id/logging_on"
+                            style="@style/SettingAction"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/on" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -415,12 +413,12 @@
 
                 <TextView
                     style="@style/SettingTitle"
-                    android:text="Overlay size" />
+                    android:text="@string/overlay_size" />
 
                 <TextView
                     android:id="@+id/tv_size"
                     style="@style/SettingSummary"
-                    android:text="320 × 180 dp" />
+                    android:text="@string/overlay_size_preview" />
             </LinearLayout>
 
             <Button
@@ -428,8 +426,8 @@
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:contentDescription="Make the overlay smaller"
-                android:text="−"
+                android:contentDescription="@string/make_overlay_smaller"
+                android:text="@string/minus"
                 android:textSize="22sp" />
 
             <Button
@@ -437,8 +435,8 @@
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:contentDescription="Make the overlay larger"
-                android:text="+"
+                android:contentDescription="@string/make_overlay_larger"
+                android:text="@string/plus"
                 android:textSize="22sp" />
         </LinearLayout>
 
@@ -458,7 +456,7 @@
                 android:elevation="0dp"
                 android:foreground="?android:attr/selectableItemBackground"
                 android:stateListAnimator="@null"
-                android:text="Stop"
+                android:text="@string/stop"
                 android:textAllCaps="false"
                 android:textColor="@color/stop_button_text" />
 
@@ -472,7 +470,7 @@
                 android:backgroundTint="@color/start_button_background"
                 android:clipToOutline="true"
                 android:foreground="?android:attr/selectableItemBackground"
-                android:text="Start overlay"
+                android:text="@string/start_overlay"
                 android:textAllCaps="false"
                 android:textColor="@color/start_button_text" />
         </LinearLayout>

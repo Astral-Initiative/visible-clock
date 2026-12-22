@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Visible Clock</string>
+    <string name="app_subtitle">A clock that stays on top of your apps.</string>
+
+    <!-- Common options -->
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <!-- About -->
+    <string name="about">About</string>
+    <string name="about_author">Made by zianrust.</string>
+    <string name="about_source">Source code is hosted on GitHub.</string>
+    <string name="source_code">Source code</string>
+    <string name="source_code_link">%1$s is hosted on GitHub.</string>
+
+    <!-- Overlay settings -->
+    <string name="overlay_settings">Overlay settings</string>
+    <string name="move_mode">Move mode</string>
+    <string name="move_mode_tile">Move Mode</string>
+    <string name="move_mode_summary">Drag the clock anywhere on the screen</string>
+    <string name="text_color">Text color</string>
+    <string name="color_auto">Auto</string>
+    <string name="color_black">Black</string>
+    <string name="color_white">White</string>
+    <string name="color_black_white">Black/White</string>
+    <string name="color_custom">Custom</string>
+    <string name="restore_after_secure_apps">Restore after secure apps</string>
+    <string name="restore_after_secure_apps_summary">Bring the overlay back when an app hides it</string>
+    <string name="start_after_reboot">Start after reboot</string>
+    <string name="start_after_reboot_summary">Restore the overlay if it was running</string>
+
+    <!-- App settings -->
+    <string name="app_settings">App settings</string>
+    <string name="theme">Theme</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_summary_auto">Follows the system theme</string>
+    <string name="theme_summary_amoled">True black (best on OLED screens)</string>
+    <string name="theme_summary_amoled_auto">Auto AMOLED: true black when the system is dark</string>
+    <string name="theme_summary_dark">Dark theme</string>
+    <string name="theme_summary_light">Light theme</string>
+    <string name="theme_amoled_description">AMOLED, tap to follow the system</string>
+    <string name="theme_amoled_auto_description">Auto AMOLED, tap to keep true black always</string>
+
+    <!-- Developer -->
+    <string name="developer">Developer</string>
+    <string name="enable_logging">Enable logging</string>
+    <string name="enable_logging_summary">On by default in dev builds</string>
+    <string name="logging_enabled">Logging enabled</string>
+    <string name="logging_disabled">Logging disabled</string>
+
+    <!-- Overlay notification and messages -->
+    <string name="notification_channel_status">Overlay status</string>
+    <string name="notification_running">The overlay clock is running</string>
+    <string name="move_mode_off">Move mode off</string>
+
+    <!-- Bottom panel -->
+    <string name="overlay_size">Overlay size</string>
+    <string name="make_overlay_smaller">Make the overlay smaller</string>
+    <string name="make_overlay_larger">Make the overlay larger</string>
+    <string name="stop">Stop</string>
+    <string name="start_overlay">Start overlay</string>
+    <string name="overlay_running">Overlay running</string>
+    <string name="overlay_stopped">Overlay stopped</string>
+    <string name="failed_to_stop_overlay">Failed to stop overlay: %1$s</string>
+    <string name="failed_to_start_overlay">Failed to start overlay: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="custom_text_color">Custom text color</string>
+    <string name="custom_text_color_message">Enter a hex color such as #D60000.</string>
+    <string name="invalid_hex_color">Use a hex color like #D60000</string>
+    <string name="cancel">Cancel</string>
+    <string name="apply">Apply</string>
+    <string name="copy_url">Copy URL</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="url_copied">URL copied</string>
+    <string name="no_browser_available">No browser available</string>
+    <string name="repository_url">Repository URL</string>
+    <string name="overlay_permission_needed">Overlay permission needed</string>
+    <string name="overlay_permission_message">Visible Clock needs the \u201cDisplay over other apps\u201d permission to draw the clock on top of other apps. Open Settings to grant it, then press Start Overlay again.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="could_not_open_settings">Could not open Settings: %1$s</string>
+
+    <!-- Not translated: symbols and machine-readable formats -->
+    <string name="minus" translatable="false">\u2212</string>
+    <string name="plus" translatable="false">+</string>
+    <string name="text_color_preview" translatable="false">#000000</string>
+    <string name="overlay_size_preview" translatable="false">320 \u00d7 180 dp</string>
+    <string name="size_summary" translatable="false">%1$d \u00d7 %2$d dp</string>
+    <string name="hex_color_hint" translatable="false">#RRGGBB</string>
+    <string name="hex_color_format" translatable="false">#%06X</string>
+
+</resources>

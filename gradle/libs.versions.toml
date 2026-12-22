@@ -1,13 +1,6 @@
 [versions]
 agp = "9.5.3"
-bouncycastle-jdk18on = "1.85"
-bouncycastle-jdk18on-pkix = "1.85"
-guava-android = "33.7.2-android"
-kotlin-gradle-plugin = "2.4.20-Beta1"
-jose4j = "0.9.6"
-jdom2 = "2.0.6.1"
-commons-lang3 = "3.18.0"
-apache-httpclient = "4.5.13"
+kotlin-gradle-plugin = "2.4.21"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

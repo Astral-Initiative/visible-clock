@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -13,6 +14,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.text.InputType
 import android.text.SpannableString
@@ -303,7 +305,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK) return
-        val uri = data?.data ?: return
+        val uri = pickedDocumentUri(data) ?: return
         when (requestCode) {
             REQUEST_BACKUP -> try {
                 contentResolver.openOutputStream(uri)?.use { output ->
@@ -331,6 +333,17 @@ class MainActivity : Activity() {
                 Toast.makeText(this, getString(R.string.restore_failed, t.message), Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    /**
+     * Only accepts a content URI served by a document provider: any app can
+     * answer the picker intent, so the result is not trusted blindly.
+     */
+    private fun pickedDocumentUri(data: Intent?): Uri? {
+        val uri = data?.data ?: return null
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
+        if (!DocumentsContract.isDocumentUri(this, uri)) return null
+        return uri
     }
 
     private fun bindAlignment() {

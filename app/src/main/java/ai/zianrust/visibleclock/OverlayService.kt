@@ -100,7 +100,11 @@ class OverlayService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Overlay status", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(
+                    CHANNEL_ID,
+                    getString(R.string.notification_channel_status),
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
             )
         }
         val openApp = PendingIntent.getActivity(
@@ -111,8 +115,8 @@ class OverlayService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_clock_notification)
-            .setContentTitle("Visible Clock")
-            .setContentText("The overlay clock is running")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.notification_running))
             .setContentIntent(openApp)
             .setOngoing(true)
             .build()
@@ -176,13 +180,23 @@ class OverlayService : Service() {
         timeView = view.findViewById(R.id.overlay_time)
         weekdayView = view.findViewById(R.id.overlay_weekday)
         dateView = view.findViewById(R.id.overlay_date)
-        root?.setOnTouchListener { v, event -> onTouch(event) }
+        root?.setOnTouchListener { v, event ->
+            val handled = onTouch(event)
+            if (event.action == MotionEvent.ACTION_UP &&
+                abs(event.x - downX) < TAP_SLOP_PX.toFloat() &&
+                abs(event.y - downY) < TAP_SLOP_PX.toFloat()
+            ) {
+                v.performClick()
+            }
+            handled
+        }
+        root?.setOnClickListener { handleTap() }
         applyTextColor()
 
         val params = WindowManager.LayoutParams()
         params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         params.format = PixelFormat.TRANSLUCENT
-        params.gravity = Gravity.TOP or Gravity.RIGHT
+        params.gravity = Gravity.TOP or Gravity.END
         params.width = dpToPx(sizeWidthDp)
         params.height = dpToPx(sizeHeightDp)
         params.x = prefs.getInt(KEY_POS_X, 0)
@@ -224,12 +238,6 @@ class OverlayService : Service() {
                 if (dragging) {
                     dragging = false
                     persistPosition()
-                    if (event.action == MotionEvent.ACTION_UP &&
-                        abs(event.x - downX) < TAP_SLOP_PX.toFloat() &&
-                        abs(event.y - downY) < TAP_SLOP_PX.toFloat()
-                    ) {
-                        handleTap()
-                    }
                 }
                 true
             }
@@ -241,6 +249,7 @@ class OverlayService : Service() {
         messageHandler.removeCallbacks(removeMessage)
         messageView?.let { view ->
             runCatching { windowManager.removeView(view) }
+                .onFailure { VisibleClockLog.e("Failed to remove overlay message", it) }
         }
         messageView = null
         val view = TextView(applicationContext)
@@ -277,7 +286,7 @@ class OverlayService : Service() {
         if (now - lastTapTime < DOUBLE_TAP_MS) {
             lastTapTime = 0L
             VisibleClockLog.d("Double tap on overlay: turning move mode off")
-            showOverlayMessage("Move mode off")
+            showOverlayMessage(getString(R.string.move_mode_off))
             OverlayController.setMoveModeEnabled(false, fromOverlay = true)
         } else {
             lastTapTime = now
@@ -385,7 +394,7 @@ class OverlayService : Service() {
      * The real clock text is restored afterwards.
      */
     private fun fitContentToWindow() {
-        val content = root?.findViewById<View>(R.id.overlay_content) ?: return
+        val content = root ?: return
         val params = windowParams ?: return
         val entries = listOfNotNull(
             timeView?.let { Triple(it, BASE_TEXT_SIZES_SP[0], "88:88") },
@@ -476,6 +485,7 @@ class OverlayService : Service() {
         messageHandler.removeCallbacks(removeMessage)
         messageView?.let { view ->
             runCatching { windowManager.removeView(view) }
+                .onFailure { VisibleClockLog.e("Failed to remove overlay message", it) }
         }
         messageView = null
         root?.let { view ->

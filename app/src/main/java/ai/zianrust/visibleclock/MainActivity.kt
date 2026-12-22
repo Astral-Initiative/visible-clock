@@ -78,7 +78,7 @@ class MainActivity : Activity() {
         ) { enabled ->
             prefs.setBoolean(Prefs.KEY_LOGGING, enabled)
             VisibleClockLog.configure(enabled)
-            Toast.makeText(this, "Logging ${if (enabled) "enabled" else "disabled"}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (enabled) R.string.logging_enabled else R.string.logging_disabled, Toast.LENGTH_SHORT).show()
         }
 
         overlayTextColor = prefs.getOverlayTextColor()
@@ -114,10 +114,10 @@ class MainActivity : Activity() {
             prefs.setBooleanNow(Prefs.KEY_WAS_RUNNING, false)
             try {
                 stopService(Intent(this, OverlayService::class.java))
-                Toast.makeText(this, "Overlay stopped", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.overlay_stopped, Toast.LENGTH_SHORT).show()
             } catch (t: Throwable) {
                 VisibleClockLog.e("Failed to stop overlay", t)
-                Toast.makeText(this, "Failed to stop overlay: ${t.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.failed_to_stop_overlay, t.message), Toast.LENGTH_LONG).show()
             }
         }
         sizeDown.setOnClickListener { changeSize(-DEFAULT_SIZE_STEP_DP) }
@@ -205,9 +205,9 @@ class MainActivity : Activity() {
         val isBlackWhite = !autoTextColor &&
             (overlayTextColor == Color.BLACK || overlayTextColor == Color.WHITE)
         blackWhiteLabel.text = if (isBlackWhite) {
-            if (overlayTextColor == Color.WHITE) "White" else "Black"
+            getString(if (overlayTextColor == Color.WHITE) R.string.color_white else R.string.color_black)
         } else {
-            "Black/White"
+            getString(R.string.color_black_white)
         }
         when {
             autoTextColor -> {
@@ -230,7 +230,7 @@ class MainActivity : Activity() {
         custom.setOnClickListener { showCustomColorDialog() }
 
         findViewById<TextView>(R.id.tv_text_color_summary).text =
-            if (autoTextColor) "Auto" else "#%06X".format(overlayTextColor and 0xFFFFFF)
+            if (autoTextColor) getString(R.string.color_auto) else getString(R.string.hex_color_format).format(overlayTextColor and 0xFFFFFF)
     }
 
     private fun applyOverlayTextColor(auto: Boolean, color: Int) {
@@ -244,8 +244,8 @@ class MainActivity : Activity() {
 
     private fun showCustomColorDialog() {
         val input = EditText(this).apply {
-            hint = "#RRGGBB"
-            setText("#%06X".format(customTextColor and 0xFFFFFF))
+            hint = getString(R.string.hex_color_hint)
+            setText(getString(R.string.hex_color_format).format(customTextColor and 0xFFFFFF))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
             setSelectAllOnFocus(true)
         }
@@ -254,17 +254,17 @@ class MainActivity : Activity() {
             addView(input)
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Custom text color")
-            .setMessage("Enter a hex color such as #D60000.")
+            .setTitle(R.string.custom_text_color)
+            .setMessage(R.string.custom_text_color_message)
             .setView(container)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Apply", null)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.apply, null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val color = parseHexColor(input.text.toString())
                 if (color == null) {
-                    input.error = "Use a hex color like #D60000"
+                    input.error = getString(R.string.invalid_hex_color)
                 } else {
                     customTextColor = color
                     prefs.setCustomTextColor(color)
@@ -344,9 +344,9 @@ class MainActivity : Activity() {
         }
         val amoledAuto = themeMode == THEME_AMOLED_AUTO
         amoledGroup.contentDescription = if (amoledAuto) {
-            "Auto AMOLED, tap to keep true black always"
+            getString(R.string.theme_amoled_auto_description)
         } else {
-            "AMOLED, tap to follow the system"
+            getString(R.string.theme_amoled_description)
         }
         if (themeMode == THEME_AMOLED || amoledAuto) {
             applyPreview(amoledGroup, amoledLabel, if (amoledAuto) THEME_AMOLED_AUTO else THEME_AMOLED)
@@ -369,11 +369,11 @@ class MainActivity : Activity() {
         }
 
         findViewById<TextView>(R.id.tv_theme_summary).text = when (themeMode) {
-            THEME_AMOLED -> "True black (best on OLED screens)"
-            THEME_AMOLED_AUTO -> "Auto AMOLED: true black when the system is dark"
-            THEME_DARK -> "Dark theme"
-            THEME_LIGHT -> "Light theme"
-            else -> "Follows the system theme"
+            THEME_AMOLED -> getString(R.string.theme_summary_amoled)
+            THEME_AMOLED_AUTO -> getString(R.string.theme_summary_amoled_auto)
+            THEME_DARK -> getString(R.string.theme_summary_dark)
+            THEME_LIGHT -> getString(R.string.theme_summary_light)
+            else -> getString(R.string.theme_summary_auto)
         }
     }
 
@@ -418,8 +418,8 @@ class MainActivity : Activity() {
 
     private fun bindSourceCodeLink() {
         val source = findViewById<TextView>(R.id.about_source)
-        val label = "Source code"
-        val text = SpannableString("$label is hosted on GitHub.")
+        val label = getString(R.string.source_code)
+        val text = SpannableString(getString(R.string.source_code_link, label))
         text.setSpan(
             object : ClickableSpan() {
                 override fun onClick(widget: View) = showSourceDialog()
@@ -434,20 +434,20 @@ class MainActivity : Activity() {
 
     private fun showSourceDialog() {
         AlertDialog.Builder(this)
-            .setTitle("Source code")
+            .setTitle(R.string.source_code)
             .setMessage(REPO_URL)
-            .setNegativeButton("Cancel", null)
-            .setNeutralButton("Copy URL") { _, _ ->
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.copy_url) { _, _ ->
                 getSystemService(ClipboardManager::class.java)
-                    .setPrimaryClip(ClipData.newPlainText("Repository URL", REPO_URL))
-                Toast.makeText(this, "URL copied", Toast.LENGTH_SHORT).show()
+                    .setPrimaryClip(ClipData.newPlainText(getString(R.string.repository_url), REPO_URL))
+                Toast.makeText(this, R.string.url_copied, Toast.LENGTH_SHORT).show()
             }
-            .setPositiveButton("Open in browser") { _, _ ->
+            .setPositiveButton(R.string.open_in_browser) { _, _ ->
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
                 } catch (t: Throwable) {
                     VisibleClockLog.e("Could not open the repository URL", t)
-                    Toast.makeText(this, "No browser available", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, R.string.no_browser_available, Toast.LENGTH_LONG).show()
                 }
             }
             .show()
@@ -456,7 +456,7 @@ class MainActivity : Activity() {
     private fun updateRunningState(running: Boolean) {
         startButton.isActivated = running
         stopButton.isActivated = running
-        startButton.text = if (running) "Overlay running" else "Start overlay"
+        startButton.text = getString(if (running) R.string.overlay_running else R.string.start_overlay)
     }
 
     private fun onStartClicked() {
@@ -493,28 +493,24 @@ class MainActivity : Activity() {
             VisibleClockLog.d("Overlay start requested")
         } catch (t: Throwable) {
             VisibleClockLog.e("Failed to start overlay service", t)
-            Toast.makeText(this, "Failed to start overlay: ${t.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.failed_to_start_overlay, t.message), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun showPermissionDialog() {
         AlertDialog.Builder(this)
-            .setTitle("Overlay permission needed")
-            .setMessage(
-                "Visible Clock needs the “Display over other apps” permission to draw " +
-                    "the clock on top of other apps. Open Settings to grant it, then " +
-                    "press Start Overlay again."
-            )
-            .setPositiveButton("Open Settings") { _, _ ->
+            .setTitle(R.string.overlay_permission_needed)
+            .setMessage(R.string.overlay_permission_message)
+            .setPositiveButton(R.string.open_settings) { _, _ ->
                 VisibleClockLog.d("Opening overlay permission settings")
                 try {
                 OverlayPermission.openSettings(this)
                 } catch (t: Throwable) {
                     VisibleClockLog.e("Could not open overlay permission settings", t)
-                    Toast.makeText(this, "Could not open Settings: ${t.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.could_not_open_settings, t.message), Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -535,8 +531,11 @@ class MainActivity : Activity() {
     }
 
     private fun updateSizeText(view: TextView) {
-        view.text = "${prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP)} × " +
-            "${prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP)} dp"
+        view.text = getString(
+            R.string.size_summary,
+            prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP),
+            prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP),
+        )
     }
 
     override fun onDestroy() {

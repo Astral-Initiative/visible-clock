@@ -6,4 +6,6 @@ local.properties
 *.keystore
 *.iml
 *.log
+*.hprof
 .idea/
+*.local.md

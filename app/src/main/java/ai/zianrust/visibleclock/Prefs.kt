@@ -128,6 +128,6 @@ class Prefs(context: Context) {
         const val KEY_EDGE_SNAP = "edgeSnap"
         const val KEY_SHOW_MERIDIEM = "showMeridiem"
 
-        val DEFAULT_CUSTOM_TEXT_COLOR = 0xFFD60000.toInt()
+        val DEFAULT_CUSTOM_TEXT_COLOR = 0xFF10FE06.toInt()
     }
 }

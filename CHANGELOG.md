@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On first launch the clock starts on the right edge, vertically centered.
+- The default custom text color is now `#10FE06`.
+
+### Changed
+
 - The overlay window now wraps the clock, so there is no invisible touch area, and move mode highlights exactly what can be dragged.
 - Dragging follows the finger without jitter, can reach every screen edge, and is saved once released.
 - The overlay settings are split into Overlay and Appearance cards, and About starts collapsed.

@@ -14,4 +14,30 @@ class OverlayDragTest {
     fun applyYMovesDownWhenWindowMovesDown() {
         assertEquals(70, OverlayDrag.applyY(50, 20))
     }
+
+    @Test
+    fun endOffsetStaysWithinScreenBounds() {
+        // Screen 1000 wide, window 200: offsets may range from 0 to 800.
+        assertEquals(0, OverlayDrag.clampEndOffset(-50, 200, 1000))
+        assertEquals(800, OverlayDrag.clampEndOffset(900, 200, 1000))
+        assertEquals(300, OverlayDrag.clampEndOffset(300, 200, 1000))
+    }
+
+    @Test
+    fun endOffsetCollapsesToZeroWhenWindowIsWiderThanScreen() {
+        assertEquals(0, OverlayDrag.clampEndOffset(-100, 1200, 1000))
+        assertEquals(0, OverlayDrag.clampEndOffset(100, 1200, 1000))
+    }
+
+    @Test
+    fun topOffsetStaysWithinScreenBounds() {
+        assertEquals(0, OverlayDrag.clampTopOffset(-40, 200, 1000))
+        assertEquals(800, OverlayDrag.clampTopOffset(900, 200, 1000))
+        assertEquals(120, OverlayDrag.clampTopOffset(120, 200, 1000))
+    }
+
+    @Test
+    fun topOffsetCollapsesToZeroWhenWindowIsTallerThanScreen() {
+        assertEquals(0, OverlayDrag.clampTopOffset(300, 1200, 1000))
+    }
 }

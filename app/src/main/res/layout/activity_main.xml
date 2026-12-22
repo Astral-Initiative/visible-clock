@@ -4,7 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -451,42 +452,24 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                style="@style/SettingTitle"
+                android:text="@string/overlay_size" />
+
+            <TextView
+                android:id="@+id/tv_size"
+                style="@style/SettingSummary"
+                android:text="@string/overlay_size_preview" />
+
+            <SeekBar
+                android:id="@+id/size_seek"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/SettingTitle"
-                    android:text="@string/overlay_size" />
-
-                <TextView
-                    android:id="@+id/tv_size"
-                    style="@style/SettingSummary"
-                    android:text="@string/overlay_size_preview" />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btn_size_down"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:contentDescription="@string/make_overlay_smaller"
-                android:text="@string/minus"
-                android:textSize="22sp" />
-
-            <Button
-                android:id="@+id/btn_size_up"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:contentDescription="@string/make_overlay_larger"
-                android:text="@string/plus"
-                android:textSize="22sp" />
+                android:layout_marginTop="4dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp" />
         </LinearLayout>
 
         <LinearLayout

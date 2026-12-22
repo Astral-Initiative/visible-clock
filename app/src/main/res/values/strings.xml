@@ -65,8 +65,6 @@
 
     <!-- Bottom panel -->
     <string name="overlay_size">Overlay size</string>
-    <string name="make_overlay_smaller">Make the overlay smaller</string>
-    <string name="make_overlay_larger">Make the overlay larger</string>
     <string name="stop">Stop</string>
     <string name="start_overlay">Start overlay</string>
     <string name="overlay_running">Overlay running</string>
@@ -91,8 +89,6 @@
     <string name="could_not_open_settings">Could not open Settings: %1$s</string>
 
     <!-- Not translated: symbols and machine-readable formats -->
-    <string name="minus" translatable="false">\u2212</string>
-    <string name="plus" translatable="false">+</string>
     <string name="text_color_preview" translatable="false">#000000</string>
     <string name="overlay_size_preview" translatable="false">320 \u00d7 180 dp</string>
     <string name="size_summary" translatable="false">%1$d \u00d7 %2$d dp</string>

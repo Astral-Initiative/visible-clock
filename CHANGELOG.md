@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Move mode and overlay size were reworked: dragging now follows the finger without jitter, stays within the screen and is saved once released; the overlay size is set with a live slider instead of +/- buttons.
+
 ## [0.3.2-dev] - 2026-12-22
 
 ### Added

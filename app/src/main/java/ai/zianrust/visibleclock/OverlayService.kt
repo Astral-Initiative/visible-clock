@@ -19,10 +19,11 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.TextView
 import java.time.Instant
-import kotlin.math.abs
+import kotlin.math.hypot
 
 class OverlayService : Service() {
 
@@ -50,11 +51,13 @@ class OverlayService : Service() {
         }
     }
 
-    private var dragging = false
-    private var lastX = 0
-    private var lastY = 0
-    private var downX = 0
-    private var downY = 0
+    private var activePointerId = -1
+    private var dragStartRawX = 0f
+    private var dragStartRawY = 0f
+    private var dragStartParamsX = 0
+    private var dragStartParamsY = 0
+    private var dragged = false
+    private val touchSlop by lazy { ViewConfiguration.get(this).scaledTouchSlop }
     private var lastTapTime = 0L
 
     private var textColor: Int = Color.BLACK
@@ -186,12 +189,7 @@ class OverlayService : Service() {
         dateView = view.findViewById(R.id.overlay_date)
         root?.setOnTouchListener { v, event ->
             val handled = onTouch(event)
-            if (event.action == MotionEvent.ACTION_UP &&
-                abs(event.x - downX) < TAP_SLOP_PX.toFloat() &&
-                abs(event.y - downY) < TAP_SLOP_PX.toFloat()
-            ) {
-                v.performClick()
-            }
+            if (event.actionMasked == MotionEvent.ACTION_UP && !dragged) v.performClick()
             handled
         }
         root?.setOnClickListener { handleTap() }
@@ -203,8 +201,17 @@ class OverlayService : Service() {
         params.gravity = Gravity.TOP or Gravity.END
         params.width = dpToPx(sizeWidthDp)
         params.height = dpToPx(sizeHeightDp)
-        params.x = prefs.getInt(KEY_POS_X, 0)
-        params.y = prefs.getInt(KEY_POS_Y, 0)
+        val metrics = resources.displayMetrics
+        params.x = OverlayDrag.clampEndOffset(
+            prefs.getInt(KEY_POS_X, 0),
+            params.width,
+            metrics.widthPixels,
+        )
+        params.y = OverlayDrag.clampTopOffset(
+            prefs.getInt(KEY_POS_Y, 0),
+            params.height,
+            metrics.heightPixels,
+        )
         params.flags = baseFlags
         if (!OverlayController.moveMode) {
             params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -219,34 +226,43 @@ class OverlayService : Service() {
     }
 
     private fun onTouch(event: MotionEvent): Boolean {
-        return when (event.action) {
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                dragging = true
-                lastX = event.x.toInt()
-                lastY = event.y.toInt()
-                downX = lastX
-                downY = lastY
-                true
+                activePointerId = event.getPointerId(0)
+                dragStartRawX = event.rawX
+                dragStartRawY = event.rawY
+                val params = windowParams ?: return false
+                dragStartParamsX = params.x
+                dragStartParamsY = params.y
+                dragged = false
+                return true
             }
             MotionEvent.ACTION_MOVE -> {
-                if (dragging) {
-                    val dx = (event.x - lastX).toInt()
-                    val dy = (event.y - lastY).toInt()
-                    moveWindow(dx, dy)
-                    lastX = event.x.toInt()
-                    lastY = event.y.toInt()
-                }
-                true
+                val index = event.findPointerIndex(activePointerId)
+                if (index < 0) return false
+                // Raw screen coordinates: view-local ones shift as the window
+                // moves, which made the drag jitter and overshoot.
+                val dx = event.getRawX(index) - dragStartRawX
+                val dy = event.getRawY(index) - dragStartRawY
+                if (!dragged && hypot(dx, dy) > touchSlop) dragged = true
+                if (dragged) moveWindow(dragStartParamsX, dragStartParamsY, dx, dy)
+                return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (dragging) {
-                    dragging = false
-                    persistPosition()
-                }
-                true
+            MotionEvent.ACTION_UP -> {
+                if (dragged) persistPosition()
+                activePointerId = -1
+                return true
             }
-            else -> false
+            MotionEvent.ACTION_CANCEL -> {
+                if (dragged) persistPosition()
+                activePointerId = -1
+                dragged = false
+                return true
+            }
+            // Extra fingers do not restart or jump the drag.
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> return true
         }
+        return false
     }
 
     private fun showOverlayMessage(text: String) {
@@ -298,12 +314,20 @@ class OverlayService : Service() {
         }
     }
 
-    private fun moveWindow(dx: Int, dy: Int) {
+    private fun moveWindow(startX: Int, startY: Int, dx: Float, dy: Float) {
         val params = windowParams ?: return
-        params.x = OverlayDrag.applyX(params.x, dx)
-        params.y = OverlayDrag.applyY(params.y, dy)
+        val metrics = resources.displayMetrics
+        params.x = OverlayDrag.clampEndOffset(
+            OverlayDrag.applyX(startX, dx.toInt()),
+            params.width,
+            metrics.widthPixels,
+        )
+        params.y = OverlayDrag.clampTopOffset(
+            OverlayDrag.applyY(startY, dy.toInt()),
+            params.height,
+            metrics.heightPixels,
+        )
         root?.let { windowManager.updateViewLayout(it, params) }
-        persistPosition()
     }
 
     private fun persistPosition() {
@@ -324,15 +348,19 @@ class OverlayService : Service() {
         VisibleClockLog.d("Move mode set to $enabled")
     }
 
-    fun setSize(widthDp: Int, heightDp: Int) {
+    fun setSize(widthDp: Int, heightDp: Int, refit: Boolean = true) {
         sizeWidthDp = widthDp
         sizeHeightDp = heightDp
-        prefs.setInt(KEY_SIZE_WIDTH, widthDp)
-        prefs.setInt(KEY_SIZE_HEIGHT, heightDp)
         val params = windowParams ?: return
         params.width = dpToPx(widthDp)
         params.height = dpToPx(heightDp)
-        fitContentToWindow()
+        val metrics = resources.displayMetrics
+        params.x = OverlayDrag.clampEndOffset(params.x, params.width, metrics.widthPixels)
+        params.y = OverlayDrag.clampTopOffset(params.y, params.height, metrics.heightPixels)
+        if (refit) {
+            fitContentToWindow()
+            persistPosition()
+        }
         root?.let { windowManager.updateViewLayout(it, params) }
     }
 
@@ -378,6 +406,14 @@ class OverlayService : Service() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (autoTextColor) applyTextColor()
+        // Rotation or a display change can leave a saved offset off-screen.
+        windowParams?.let { params ->
+            val metrics = resources.displayMetrics
+            params.x = OverlayDrag.clampEndOffset(params.x, params.width, metrics.widthPixels)
+            params.y = OverlayDrag.clampTopOffset(params.y, params.height, metrics.heightPixels)
+            root?.let { windowManager.updateViewLayout(it, params) }
+            persistPosition()
+        }
     }
 
     private fun updateClockViews() {
@@ -541,7 +577,6 @@ class OverlayService : Service() {
         // Must match android:textSize in res/layout/overlay_view.xml (in sp).
         private val BASE_TEXT_SIZES_SP = floatArrayOf(48f, 20f, 14f)
 
-        private const val TAP_SLOP_PX = 12
         private const val DOUBLE_TAP_MS = 500L
     }
 }

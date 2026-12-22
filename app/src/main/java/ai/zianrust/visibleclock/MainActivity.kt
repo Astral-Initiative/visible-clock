@@ -27,8 +27,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
 
@@ -60,8 +62,7 @@ class MainActivity : Activity() {
         val stop = findViewById<Button>(R.id.btn_stop)
         startButton = start
         stopButton = stop
-        val sizeDown = findViewById<Button>(R.id.btn_size_down)
-        val sizeUp = findViewById<Button>(R.id.btn_size_up)
+        val sizeSeek = findViewById<SeekBar>(R.id.size_seek)
 
         val moveMode = prefs.getBoolean(OverlayService.KEY_MOVE_MODE, false)
         OverlayController.setMoveModeEnabled(moveMode)
@@ -105,8 +106,7 @@ class MainActivity : Activity() {
             VisibleClockLog.d("Auto-boot after reboot set to $enabled")
         }
 
-        val sizeText = findViewById<TextView>(R.id.tv_size)
-        updateSizeText(sizeText)
+        bindSizeControl(sizeSeek)
 
         start.setOnClickListener { onStartClicked() }
         stop.setOnClickListener {
@@ -121,8 +121,6 @@ class MainActivity : Activity() {
                 Toast.makeText(this, getString(R.string.failed_to_stop_overlay, t.message), Toast.LENGTH_LONG).show()
             }
         }
-        sizeDown.setOnClickListener { changeSize(-DEFAULT_SIZE_STEP_DP) }
-        sizeUp.setOnClickListener { changeSize(DEFAULT_SIZE_STEP_DP) }
 
         bindCollapsibleSection(
             R.id.header_about,
@@ -536,27 +534,53 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun changeSize(delta: Int) {
-        val width = (prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP) + delta)
-            .coerceAtLeast(MIN_SIZE_DP)
-        val height = (prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP) + delta)
-            .coerceAtLeast(MIN_SIZE_DP)
-        VisibleClockLog.d("Resizing overlay to ${width}x${height} dp")
-        prefs.setInt(OverlayService.KEY_SIZE_WIDTH, width)
-        prefs.setInt(OverlayService.KEY_SIZE_HEIGHT, height)
-        try {
-            OverlayController.service?.setSize(width, height)
-        } catch (t: Throwable) {
-            VisibleClockLog.e("Failed to resize overlay", t)
-        }
-        updateSizeText(findViewById(R.id.tv_size))
-    }
+    private fun bindSizeControl(seek: SeekBar) {
+        val metrics = resources.displayMetrics
+        val maxWidthDp = minOf(MAX_SIZE_DP, (metrics.widthPixels / metrics.density).toInt())
+        val maxHeightDp = (metrics.heightPixels / metrics.density).toInt()
+        val storedWidth = prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP)
+        val storedHeight = prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP)
+        // The slider drives the width; the height keeps the current aspect ratio.
+        val aspect = if (storedWidth > 0) storedHeight.toFloat() / storedWidth else 1f
 
-    private fun updateSizeText(view: TextView) {
-        view.text = getString(
-            R.string.size_summary,
-            prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP),
-            prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP),
+        seek.min = MIN_SIZE_DP
+        seek.max = maxWidthDp.coerceAtLeast(MIN_SIZE_DP)
+        seek.progress = storedWidth.coerceIn(MIN_SIZE_DP, seek.max)
+
+        fun sizeFor(widthDp: Int): Pair<Int, Int> {
+            val height = (widthDp * aspect).roundToInt().coerceIn(MIN_SIZE_DP, maxHeightDp)
+            return widthDp to height
+        }
+
+        fun render(widthDp: Int, commit: Boolean) {
+            val (width, height) = sizeFor(widthDp)
+            findViewById<TextView>(R.id.tv_size).text =
+                getString(R.string.size_summary, width, height)
+            if (commit) {
+                prefs.setInt(OverlayService.KEY_SIZE_WIDTH, width)
+                prefs.setInt(OverlayService.KEY_SIZE_HEIGHT, height)
+            }
+            try {
+                // Live preview while dragging; persist and re-fit once released.
+                OverlayController.service?.setSize(width, height, refit = commit)
+            } catch (t: Throwable) {
+                VisibleClockLog.e("Failed to resize overlay", t)
+            }
+        }
+
+        render(seek.progress, commit = false)
+
+        seek.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (fromUser) render(progress, commit = false)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(seekBar: SeekBar) =
+                    render(seekBar.progress, commit = true)
+            },
         )
     }
 
@@ -567,8 +591,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val DEFAULT_SIZE_STEP_DP = 40
         const val MIN_SIZE_DP = 120
+        const val MAX_SIZE_DP = 480
         private const val REQUEST_NOTIFICATIONS = 1
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 

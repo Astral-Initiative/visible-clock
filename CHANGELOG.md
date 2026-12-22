@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0-dev] - 2026-12-22
 
 ### Added
 
@@ -18,14 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- On first launch the clock starts on the right edge, vertically centered.
-- The default custom text color is now `#10FE06`.
-
-### Changed
-
 - The overlay window now wraps the clock, so there is no invisible touch area, and move mode highlights exactly what can be dragged.
 - Dragging follows the finger without jitter, can reach every screen edge, and is saved once released.
 - The overlay settings are split into Overlay and Appearance cards, and About starts collapsed.
+- On first launch the clock starts on the right edge, vertically centered.
+- The default custom text color is now `#10FE06`.
+
+### Fixed
+
+- The 12-hour clock can reach the left screen edge like the 24-hour one.
+- Switching the theme keeps the settings scroll position.
 
 ## [0.3.2-dev] - 2026-12-22
 

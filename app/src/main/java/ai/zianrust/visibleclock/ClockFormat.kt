@@ -8,12 +8,18 @@ import java.util.Locale
 
 object ClockFormat {
 
-    private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
+    private val TIME_FORMAT_24H = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
+    private val TIME_FORMAT_12H = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
     private val DATE_FORMAT = DateTimeFormatter.ofPattern("d MMM yy", Locale.US)
 
-    fun clockTime(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String {
+    fun clockTime(
+        now: Instant = Instant.now(),
+        zone: ZoneId = ZoneId.systemDefault(),
+        use24Hour: Boolean = true,
+    ): String {
         // Avoid java.time.*#ofInstant(Instant,ZoneId) (Java 9); not present on Android 13.
-        return now.atZone(zone).toLocalTime().format(TIME_FORMAT)
+        val format = if (use24Hour) TIME_FORMAT_24H else TIME_FORMAT_12H
+        return now.atZone(zone).toLocalTime().format(format)
     }
 
     fun weekdayAbbr(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String {

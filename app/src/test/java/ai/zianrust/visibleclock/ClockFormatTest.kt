@@ -22,6 +22,18 @@ class ClockFormatTest {
     }
 
     @Test
+    fun clockTimeUses12HourFormatWithMeridiem() {
+        val now = Instant.parse("2026-04-06T15:49:00Z")
+        assertEquals("3:49 PM", ClockFormat.clockTime(now, utc, use24Hour = false))
+    }
+
+    @Test
+    fun clockTimeUses12HourFormatAtMidnight() {
+        val midnight = Instant.parse("2026-04-07T00:10:00Z")
+        assertEquals("12:10 AM", ClockFormat.clockTime(midnight, utc, use24Hour = false))
+    }
+
+    @Test
     fun weekdayAbbreviationIsUppercase() {
         val now = Instant.parse("2026-04-06T12:00:00Z")
         assertEquals("MON", ClockFormat.weekdayAbbr(now, utc))

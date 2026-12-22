@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -381,9 +382,23 @@ class OverlayService : Service() {
 
     private fun updateClockViews() {
         val now = Instant.now()
-        timeView?.text = ClockFormat.clockTime(now)
+        timeView?.text = ClockFormat.clockTime(now, use24Hour = use24Hour())
         weekdayView?.text = ClockFormat.weekdayAbbr(now)
         dateView?.text = ClockFormat.dateLine(now)
+    }
+
+    /** Whether the time line uses a 24-hour clock, honoring the Auto setting. */
+    private fun use24Hour(): Boolean =
+        when (prefs.getString(KEY_CLOCK_FORMAT, CLOCK_FORMAT_AUTO)) {
+            CLOCK_FORMAT_12H -> false
+            CLOCK_FORMAT_24H -> true
+            else -> DateFormat.is24HourFormat(this)
+        }
+
+    /** Re-measures the clock after the format changed from the settings screen. */
+    fun refitClock() {
+        updateClockViews()
+        fitContentToWindow()
     }
 
     /**
@@ -400,7 +415,9 @@ class OverlayService : Service() {
         val content = root ?: return
         val params = windowParams ?: return
         val entries = listOfNotNull(
-            timeView?.let { Triple(it, BASE_TEXT_SIZES_SP[0], "88:88") },
+            timeView?.let {
+                Triple(it, BASE_TEXT_SIZES_SP[0], if (use24Hour()) "88:88" else "88:88 PM")
+            },
             weekdayView?.let { Triple(it, BASE_TEXT_SIZES_SP[1], "WED") },
             dateView?.let { Triple(it, BASE_TEXT_SIZES_SP[2], "28 Sep 26") },
         )
@@ -512,6 +529,11 @@ class OverlayService : Service() {
         const val KEY_POS_Y = "posY"
         const val KEY_SIZE_WIDTH = "sizeWidthDp"
         const val KEY_SIZE_HEIGHT = "sizeHeightDp"
+        const val KEY_CLOCK_FORMAT = "clockFormat"
+
+        const val CLOCK_FORMAT_AUTO = "auto"
+        const val CLOCK_FORMAT_12H = "12"
+        const val CLOCK_FORMAT_24H = "24"
 
         const val DEFAULT_WIDTH_DP = 320
         const val DEFAULT_HEIGHT_DP = 180

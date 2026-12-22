@@ -22,6 +22,11 @@
     <string name="move_mode_tile">Move Mode</string>
     <string name="move_mode_summary">Drag the clock anywhere on the screen</string>
     <string name="text_color">Text color</string>
+    <string name="clock_format">Clock format</string>
+    <string name="clock_format_summary">Auto follows the system setting</string>
+    <string name="clock_format_auto">Auto</string>
+    <string name="clock_format_12">12</string>
+    <string name="clock_format_24">24</string>
     <string name="color_auto">Auto</string>
     <string name="color_black">Black</string>
     <string name="color_white">White</string>

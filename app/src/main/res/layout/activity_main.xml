@@ -259,6 +259,48 @@
                                 android:text="@string/on" />
                         </LinearLayout>
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="16dp">
+
+                        <TextView
+                            style="@style/SettingTitle"
+                            android:text="@string/clock_format" />
+
+                        <TextView
+                            style="@style/SettingSummary"
+                            android:text="@string/clock_format_summary" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/clock_format_auto"
+                                style="@style/ThemeOption"
+                                android:text="@string/clock_format_auto" />
+
+                            <TextView
+                                android:id="@+id/clock_format_12"
+                                style="@style/ThemeOption"
+                                android:layout_marginStart="4dp"
+                                android:text="@string/clock_format_12" />
+
+                            <TextView
+                                android:id="@+id/clock_format_24"
+                                style="@style/ThemeOption"
+                                android:layout_marginStart="4dp"
+                                android:text="@string/clock_format_24" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 

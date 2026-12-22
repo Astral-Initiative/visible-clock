@@ -30,7 +30,6 @@ import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
@@ -543,8 +542,8 @@ class MainActivity : Activity() {
             .coerceIn(0, seek.max)
 
         fun render(progress: Int, commit: Boolean) {
-            val raw = OverlayService.MIN_SCALE + progress / 100f
-            val scale = SIZE_STEPS.minBy { abs(it - raw) }
+            val scale = (OverlayService.MIN_SCALE + progress / 100f)
+                .coerceIn(OverlayService.MIN_SCALE, OverlayService.MAX_SCALE)
             findViewById<TextView>(R.id.tv_size).text = getString(
                 R.string.clock_size_summary,
                 scale,
@@ -582,7 +581,6 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private val SIZE_STEPS = floatArrayOf(0.6f, 0.75f, 0.9f, 1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f)
         private const val REQUEST_NOTIFICATIONS = 1
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 

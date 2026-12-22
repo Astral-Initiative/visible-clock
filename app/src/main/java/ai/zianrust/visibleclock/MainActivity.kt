@@ -30,6 +30,7 @@ import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
@@ -106,7 +107,7 @@ class MainActivity : Activity() {
             VisibleClockLog.d("Auto-boot after reboot set to $enabled")
         }
 
-        bindSizeControl(sizeSeek)
+        bindClockSizeControl(sizeSeek)
 
         start.setOnClickListener { onStartClicked() }
         stop.setOnClickListener {
@@ -534,37 +535,27 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun bindSizeControl(seek: SeekBar) {
-        val metrics = resources.displayMetrics
-        val maxWidthDp = minOf(MAX_SIZE_DP, (metrics.widthPixels / metrics.density).toInt())
-        val maxHeightDp = (metrics.heightPixels / metrics.density).toInt()
-        val storedWidth = prefs.getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP)
-        val storedHeight = prefs.getInt(OverlayService.KEY_SIZE_HEIGHT, OverlayService.DEFAULT_HEIGHT_DP)
-        // The slider drives the width; the height keeps the current aspect ratio.
-        val aspect = if (storedWidth > 0) storedHeight.toFloat() / storedWidth else 1f
+    private fun bindClockSizeControl(seek: SeekBar) {
+        seek.min = 0
+        seek.max = ((OverlayService.MAX_SCALE - OverlayService.MIN_SCALE) * 100).roundToInt()
+        seek.progress = ((prefs.getClockScale() - OverlayService.MIN_SCALE) * 100)
+            .roundToInt()
+            .coerceIn(0, seek.max)
 
-        seek.min = MIN_SIZE_DP
-        seek.max = maxWidthDp.coerceAtLeast(MIN_SIZE_DP)
-        seek.progress = storedWidth.coerceIn(MIN_SIZE_DP, seek.max)
-
-        fun sizeFor(widthDp: Int): Pair<Int, Int> {
-            val height = (widthDp * aspect).roundToInt().coerceIn(MIN_SIZE_DP, maxHeightDp)
-            return widthDp to height
-        }
-
-        fun render(widthDp: Int, commit: Boolean) {
-            val (width, height) = sizeFor(widthDp)
-            findViewById<TextView>(R.id.tv_size).text =
-                getString(R.string.size_summary, width, height)
-            if (commit) {
-                prefs.setInt(OverlayService.KEY_SIZE_WIDTH, width)
-                prefs.setInt(OverlayService.KEY_SIZE_HEIGHT, height)
-            }
+        fun render(progress: Int, commit: Boolean) {
+            val raw = OverlayService.MIN_SCALE + progress / 100f
+            val scale = SIZE_STEPS.minBy { abs(it - raw) }
+            findViewById<TextView>(R.id.tv_size).text = getString(
+                R.string.clock_size_summary,
+                scale,
+                (OverlayService.BASE_TIME_TEXT_SP * scale).roundToInt(),
+            )
+            if (commit) prefs.setFloat(Prefs.KEY_CLOCK_SCALE, scale)
             try {
-                // Live preview while dragging; persist and re-fit once released.
-                OverlayController.service?.setSize(width, height, refit = commit)
+                // Live preview while dragging; persist and re-clamp once released.
+                OverlayController.service?.setClockScale(scale, commit)
             } catch (t: Throwable) {
-                VisibleClockLog.e("Failed to resize overlay", t)
+                VisibleClockLog.e("Failed to resize clock", t)
             }
         }
 
@@ -591,8 +582,7 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val MIN_SIZE_DP = 120
-        const val MAX_SIZE_DP = 480
+        private val SIZE_STEPS = floatArrayOf(0.6f, 0.75f, 0.9f, 1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f)
         private const val REQUEST_NOTIFICATIONS = 1
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 

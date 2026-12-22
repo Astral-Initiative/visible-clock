@@ -1,5 +1,8 @@
 package ai.zianrust.visibleclock
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -23,15 +26,17 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.widget.LinearLayout
 import android.widget.TextView
 import java.time.Instant
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 class OverlayService : Service() {
 
     private val prefs by lazy { Prefs(this) }
 
-    private var root: View? = null
+    private var root: LinearLayout? = null
     private var timeView: TextView? = null
     private var weekdayView: TextView? = null
     private var dateView: TextView? = null
@@ -67,8 +72,10 @@ class OverlayService : Service() {
     private var autoRestore = true
     private var attachBlockedLogged = false
 
-    private var sizeWidthDp = DEFAULT_WIDTH_DP
-    private var sizeHeightDp = DEFAULT_HEIGHT_DP
+    private var clockScale = 1f
+    private var alignment = ALIGN_AUTO
+    private var edgeSnap = true
+    private var snapAnimator: ValueAnimator? = null
 
     private var windowParams: WindowManager.LayoutParams? = null
     private var contentWidthPx = 0
@@ -91,8 +98,7 @@ class OverlayService : Service() {
         // Prefs must not be touched in the constructor: the Service has no Context yet.
         VisibleClockLog.configure(prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT))
         VisibleClockLog.d("OverlayService onCreate")
-        sizeWidthDp = prefs.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
-        sizeHeightDp = prefs.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
+        syncClockFromPrefs()
         textColor = prefs.getOverlayTextColor()
         autoTextColor = prefs.isOverlayTextColorAuto()
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
@@ -167,7 +173,9 @@ class OverlayService : Service() {
             }
         }
         try {
-            syncSizeFromPrefs()
+            syncClockFromPrefs()
+            applyClockScale()
+            applyAlignment()
             startClock()
         } catch (t: Throwable) {
             VisibleClockLog.e("Failed to start clock loop", t)
@@ -187,7 +195,7 @@ class OverlayService : Service() {
     @SuppressLint("InflateParams")
     private fun createOverlay(): Boolean {
         val view = layoutInflater.inflate(R.layout.overlay_view, null)
-        root = view.findViewById(R.id.overlay_root)
+        root = view.findViewById<LinearLayout>(R.id.overlay_root)
         timeView = view.findViewById(R.id.overlay_time)
         weekdayView = view.findViewById(R.id.overlay_weekday)
         dateView = view.findViewById(R.id.overlay_date)
@@ -204,8 +212,8 @@ class OverlayService : Service() {
         params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         params.format = PixelFormat.TRANSLUCENT
         params.gravity = Gravity.TOP or Gravity.END
-        params.width = dpToPx(sizeWidthDp)
-        params.height = dpToPx(sizeHeightDp)
+        params.width = WindowManager.LayoutParams.WRAP_CONTENT
+        params.height = WindowManager.LayoutParams.WRAP_CONTENT
         params.x = prefs.getInt(KEY_POS_X, 0)
         params.y = prefs.getInt(KEY_POS_Y, 0)
         params.flags = baseFlags
@@ -217,7 +225,8 @@ class OverlayService : Service() {
         windowManager.addView(root, params)
         overlayAdded = true
         updateClockViews()
-        fitContentToWindow()
+        applyClockScale()
+        applyAlignment()
         clampPositionAndUpdate()
         return true
     }
@@ -225,6 +234,7 @@ class OverlayService : Service() {
     private fun onTouch(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                snapAnimator?.cancel()
                 activePointerId = event.getPointerId(0)
                 dragStartRawX = event.rawX
                 dragStartRawY = event.rawY
@@ -246,7 +256,7 @@ class OverlayService : Service() {
                 return true
             }
             MotionEvent.ACTION_UP -> {
-                if (dragged) persistPosition()
+                if (dragged) settlePosition()
                 activePointerId = -1
                 return true
             }
@@ -332,11 +342,11 @@ class OverlayService : Service() {
         params.y = OverlayDrag.clampTopOffset(params.y, contentHeight, metrics.heightPixels)
     }
 
-    private fun clampPositionAndUpdate() {
+    private fun clampPositionAndUpdate(persist: Boolean = true) {
         val params = windowParams ?: return
         clampPosition(params)
         root?.let { windowManager.updateViewLayout(it, params) }
-        persistPosition()
+        if (persist) persistPosition()
     }
 
     private fun persistPosition() {
@@ -370,26 +380,27 @@ class OverlayService : Service() {
         }
     }
 
-    fun setSize(widthDp: Int, heightDp: Int, refit: Boolean = true) {
-        sizeWidthDp = widthDp
-        sizeHeightDp = heightDp
-        val params = windowParams ?: return
-        params.width = dpToPx(widthDp)
-        params.height = dpToPx(heightDp)
-        val metrics = resources.displayMetrics
-        params.x = OverlayDrag.clampEndOffset(params.x, params.width, metrics.widthPixels)
-        params.y = OverlayDrag.clampTopOffset(params.y, params.height, metrics.heightPixels)
-        if (refit) {
-            fitContentToWindow()
-            clampPositionAndUpdate()
-        }
-        root?.let { windowManager.updateViewLayout(it, params) }
+    /** Clock text scale; the window wraps the content, so there is no dead area. */
+    fun setClockScale(scale: Float, commit: Boolean = true) {
+        clockScale = scale.coerceIn(MIN_SCALE, MAX_SCALE)
+        applyClockScale()
+        applyAlignment()
+        clampPositionAndUpdate(persist = commit)
     }
 
-    private fun syncSizeFromPrefs() {
-        val stored = prefs
-        sizeWidthDp = stored.getInt(KEY_SIZE_WIDTH, DEFAULT_WIDTH_DP)
-        sizeHeightDp = stored.getInt(KEY_SIZE_HEIGHT, DEFAULT_HEIGHT_DP)
+    fun setAlignment(mode: String) {
+        alignment = mode
+        applyAlignment()
+    }
+
+    fun setEdgeSnap(enabled: Boolean) {
+        edgeSnap = enabled
+    }
+
+    private fun syncClockFromPrefs() {
+        clockScale = prefs.getClockScale()
+        alignment = prefs.getString(Prefs.KEY_CLOCK_ALIGN, ALIGN_AUTO)
+        edgeSnap = prefs.getBoolean(Prefs.KEY_EDGE_SNAP, true)
     }
 
     fun setAutoRestore(enabled: Boolean) {
@@ -450,22 +461,22 @@ class OverlayService : Service() {
     /** Re-measures the clock after the format changed from the settings screen. */
     fun refitClock() {
         updateClockViews()
-        fitContentToWindow()
+        applyClockScale()
     }
 
     /**
-     * Shrink the clock text so all three lines fit inside the window.
-     * The window may be smaller than the content's natural size (e.g. 120x120 dp),
-     * which would otherwise clip the date line at the window's bottom edge or
-     * wrap the time onto a second line and push the remaining lines out of view.
+     * Applies the clock text scale and keeps the clock inside the screen.
+     *
+     * The window wraps the content, so there is no fixed box to fill: the scale
+     * chosen by the user is applied directly and only reduced when the clock
+     * would be wider or taller than the display.
      *
      * Measured against worst-case placeholder text (widest digits, weekday and
-     * month) so a later date change cannot start clipping at the minimum size.
-     * The real clock text is restored afterwards.
+     * month) so a later date change cannot start clipping. The real clock text
+     * is restored afterwards.
      */
-    private fun fitContentToWindow() {
+    private fun applyClockScale() {
         val content = root ?: return
-        val params = windowParams ?: return
         val entries = listOfNotNull(
             timeView?.let {
                 Triple(it, BASE_TEXT_SIZES_SP[0], if (use24Hour()) "88:88" else "88:88 PM")
@@ -474,13 +485,13 @@ class OverlayService : Service() {
             dateView?.let { Triple(it, BASE_TEXT_SIZES_SP[2], "28 Sep 26") },
         )
         if (entries.isEmpty()) return
+        val metrics = resources.displayMetrics
+        // Leave a little slack for font metrics rounding up.
+        val maxWidth = (metrics.widthPixels - dpToPx(4)).coerceAtLeast(1)
+        val maxHeight = (metrics.heightPixels - dpToPx(2)).coerceAtLeast(1)
         try {
             entries.forEach { (view, _, probe) -> view.text = probe }
-            // Leave a little slack: stopping at exactly the window width clips the
-            // last glyph (and the weekday) when the device's font metrics round up.
-            val maxWidth = (params.width - dpToPx(4)).coerceAtLeast(1)
-            val maxHeight = (params.height - dpToPx(2)).coerceAtLeast(1)
-            var scale = 1f
+            var scale = clockScale
             for (i in 0 until 6) {
                 entries.forEach { (view, base, _) -> view.textSize = base * scale }
                 // Measure unconstrained so the time stays on one line and we see
@@ -507,6 +518,69 @@ class OverlayService : Service() {
             contentWidthPx = content.measuredWidth
             contentHeightPx = content.measuredHeight
             updateClockViews()
+        }
+    }
+
+    private fun applyAlignment() {
+        val horizontal = when (currentAlignment()) {
+            ALIGN_LEFT -> Gravity.START
+            ALIGN_CENTER -> Gravity.CENTER_HORIZONTAL
+            else -> Gravity.END
+        }
+        root?.gravity = Gravity.TOP or horizontal
+    }
+
+    /** Resolves Auto from where the clock sits on screen. */
+    private fun currentAlignment(): String {
+        if (alignment != ALIGN_AUTO) return alignment
+        val params = windowParams ?: return ALIGN_RIGHT
+        val metrics = resources.displayMetrics
+        val width = root?.width?.takeIf { it > 0 } ?: contentWidthPx
+        if (width <= 0) return ALIGN_RIGHT
+        val center = metrics.widthPixels - params.x - width / 2f
+        return when {
+            center < metrics.widthPixels / 3f -> ALIGN_LEFT
+            center > metrics.widthPixels * 2f / 3f -> ALIGN_RIGHT
+            else -> ALIGN_CENTER
+        }
+    }
+
+    /** Animates the clock to the nearest edge when snapping is enabled. */
+    private fun settlePosition() {
+        val params = windowParams ?: return
+        val metrics = resources.displayMetrics
+        val maxX = (metrics.widthPixels - (contentWidthPx.takeIf { it > 0 } ?: params.width))
+            .coerceAtLeast(0)
+        val maxY = (metrics.heightPixels - (contentHeightPx.takeIf { it > 0 } ?: params.height))
+            .coerceAtLeast(0)
+        val threshold = dpToPx(SNAP_THRESHOLD_DP)
+        val targetX = if (edgeSnap) OverlayDrag.snapTarget(params.x, maxX, threshold) else params.x
+        val targetY = if (edgeSnap) OverlayDrag.snapTarget(params.y, maxY, threshold) else params.y
+        snapAnimator?.cancel()
+        if (targetX == params.x && targetY == params.y) {
+            persistPosition()
+            applyAlignment()
+            return
+        }
+        val startX = params.x
+        val startY = params.y
+        snapAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = SNAP_DURATION_MS
+            addUpdateListener { animator ->
+                val fraction = animator.animatedValue as Float
+                params.x = (startX + (targetX - startX) * fraction).roundToInt()
+                params.y = (startY + (targetY - startY) * fraction).roundToInt()
+                root?.let { windowManager.updateViewLayout(it, params) }
+            }
+            addListener(
+                object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        persistPosition()
+                        applyAlignment()
+                    }
+                },
+            )
+            start()
         }
     }
 
@@ -581,6 +655,7 @@ class OverlayService : Service() {
         const val KEY_MOVE_MODE = "moveMode"
         const val KEY_POS_X = "posX"
         const val KEY_POS_Y = "posY"
+        // Retired window size, read once to migrate to KEY_CLOCK_SCALE.
         const val KEY_SIZE_WIDTH = "sizeWidthDp"
         const val KEY_SIZE_HEIGHT = "sizeHeightDp"
         const val KEY_CLOCK_FORMAT = "clockFormat"
@@ -589,11 +664,22 @@ class OverlayService : Service() {
         const val CLOCK_FORMAT_12H = "12"
         const val CLOCK_FORMAT_24H = "24"
 
+        const val MIN_SCALE = 0.5f
+        const val MAX_SCALE = 2f
+
+        const val ALIGN_AUTO = "auto"
+        const val ALIGN_LEFT = "left"
+        const val ALIGN_CENTER = "center"
+        const val ALIGN_RIGHT = "right"
+
         const val DEFAULT_WIDTH_DP = 320
-        const val DEFAULT_HEIGHT_DP = 180
+
+        private const val SNAP_THRESHOLD_DP = 16
+        private const val SNAP_DURATION_MS = 150L
 
         // Must match android:textSize in res/layout/overlay_view.xml (in sp).
-        private val BASE_TEXT_SIZES_SP = floatArrayOf(48f, 20f, 14f)
+        const val BASE_TIME_TEXT_SP = 48f
+        private val BASE_TEXT_SIZES_SP = floatArrayOf(BASE_TIME_TEXT_SP, 20f, 14f)
 
         private const val DOUBLE_TAP_MS = 500L
     }

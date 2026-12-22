@@ -24,6 +24,22 @@ class Prefs(context: Context) {
 
     fun getInt(key: String, def: Int): Int = sp.getInt(key, def)
 
+    fun getFloat(key: String, def: Float): Float = sp.getFloat(key, def)
+
+    fun setFloat(key: String, value: Float) {
+        sp.edit().putFloat(key, value).apply()
+    }
+
+    /**
+     * Clock text scale. Migrates the retired window width the first time:
+     * a 320 dp wide overlay was the old default and maps to 1x.
+     */
+    fun getClockScale(): Float =
+        getFloat(KEY_CLOCK_SCALE, -1f).takeIf { it > 0f }
+            ?: (getInt(OverlayService.KEY_SIZE_WIDTH, OverlayService.DEFAULT_WIDTH_DP).toFloat() /
+                OverlayService.DEFAULT_WIDTH_DP)
+                .coerceIn(OverlayService.MIN_SCALE, OverlayService.MAX_SCALE)
+
     fun setInt(key: String, value: Int) {
         sp.edit().putInt(key, value).apply()
     }
@@ -69,6 +85,9 @@ class Prefs(context: Context) {
         const val KEY_TEXT_COLOR = "overlayTextColor"
         const val KEY_TEXT_COLOR_CUSTOM = "overlayTextColorCustom"
         const val KEY_TEXT_COLOR_AUTO = "overlayTextColorAuto"
+        const val KEY_CLOCK_SCALE = "clockScale"
+        const val KEY_CLOCK_ALIGN = "clockAlign"
+        const val KEY_EDGE_SNAP = "edgeSnap"
 
         val DEFAULT_CUSTOM_TEXT_COLOR = 0xFFD60000.toInt()
     }

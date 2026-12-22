@@ -22,4 +22,15 @@ object OverlayDrag {
     /** Keeps a window anchored to the top edge fully on screen. */
     fun clampTopOffset(y: Int, windowHeight: Int, screenHeight: Int): Int =
         y.coerceIn(0, (screenHeight - windowHeight).coerceAtLeast(0))
+
+    /** Nearest edge for an offset, or the offset itself when no edge is close. */
+    fun snapTarget(offset: Int, maxOffset: Int, threshold: Int): Int {
+        val max = maxOffset.coerceAtLeast(0)
+        val clamped = offset.coerceIn(0, max)
+        return when {
+            clamped <= threshold -> 0
+            max - clamped <= threshold -> max
+            else -> clamped
+        }
+    }
 }

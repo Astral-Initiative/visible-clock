@@ -65,6 +65,8 @@
 
     <!-- Bottom panel -->
     <string name="overlay_area">Overlay area</string>
+    <string name="clock_size">Clock size</string>
+    <string name="clock_size_summary" translatable="false">%1$.2f× (time %2$d sp)</string>
     <string name="stop">Stop</string>
     <string name="start_overlay">Start overlay</string>
     <string name="overlay_running">Overlay running</string>

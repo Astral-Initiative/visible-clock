@@ -40,4 +40,23 @@ class OverlayDragTest {
     fun topOffsetCollapsesToZeroWhenWindowIsTallerThanScreen() {
         assertEquals(0, OverlayDrag.clampTopOffset(300, 1200, 1000))
     }
+
+    @Test
+    fun snapTargetPullsToTheNearEdgeOnlyWithinThreshold() {
+        // Range 0..800, threshold 40.
+        assertEquals(0, OverlayDrag.snapTarget(30, 800, 40))
+        assertEquals(800, OverlayDrag.snapTarget(770, 800, 40))
+        assertEquals(400, OverlayDrag.snapTarget(400, 800, 40))
+    }
+
+    @Test
+    fun snapTargetClampsFirst() {
+        assertEquals(0, OverlayDrag.snapTarget(-100, 800, 40))
+        assertEquals(800, OverlayDrag.snapTarget(1000, 800, 40))
+    }
+
+    @Test
+    fun snapTargetHandlesTinyRange() {
+        assertEquals(0, OverlayDrag.snapTarget(10, 20, 40))
+    }
 }

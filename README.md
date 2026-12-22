@@ -137,7 +137,8 @@ remembered between launches.
 
 **Backup** under **App settings** saves every setting to a JSON file through the
 system file picker, and **Restore** loads one back (the running overlay picks the
-restored settings up, including the clock position).
+restored settings up, including the clock position). The settings are also included
+in Android's own cloud backup and device transfer.
 
 ### Logging
 

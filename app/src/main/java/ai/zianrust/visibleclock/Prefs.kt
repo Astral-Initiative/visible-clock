@@ -88,6 +88,7 @@ class Prefs(context: Context) {
         const val KEY_CLOCK_SCALE = "clockScale"
         const val KEY_CLOCK_ALIGN = "clockAlign"
         const val KEY_EDGE_SNAP = "edgeSnap"
+        const val KEY_SHOW_MERIDIEM = "showMeridiem"
 
         val DEFAULT_CUSTOM_TEXT_COLOR = 0xFFD60000.toInt()
     }

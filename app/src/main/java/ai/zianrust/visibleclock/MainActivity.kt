@@ -27,6 +27,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -57,6 +58,13 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         VisibleClockLog.d("MainActivity onCreate")
+        savedInstanceState?.getInt(KEY_SCROLL_Y, 0)?.let { scrollY ->
+            if (scrollY > 0) {
+                findViewById<ScrollView>(R.id.settings_scroll).post {
+                    findViewById<ScrollView>(R.id.settings_scroll).scrollTo(0, scrollY)
+                }
+            }
+        }
 
         val start = findViewById<Button>(R.id.btn_start)
         val stop = findViewById<Button>(R.id.btn_stop)
@@ -87,6 +95,14 @@ class MainActivity : Activity() {
         autoTextColor = prefs.isOverlayTextColorAuto()
         bindColorOptions()
         bindClockFormatOptions()
+        bindActionPair(
+            R.id.meridiem_off,
+            R.id.meridiem_on,
+            prefs.getBoolean(Prefs.KEY_SHOW_MERIDIEM, true),
+        ) { enabled ->
+            prefs.setBoolean(Prefs.KEY_SHOW_MERIDIEM, enabled)
+            OverlayController.service?.setShowMeridiem(enabled)
+        }
 
         bindActionPair(
             R.id.restore_off,
@@ -625,6 +641,12 @@ class MainActivity : Activity() {
         )
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // A theme change recreates the activity; keep the settings scroll position.
+        outState.putInt(KEY_SCROLL_Y, findViewById<ScrollView>(R.id.settings_scroll).scrollY)
+    }
+
     override fun onDestroy() {
         OverlayController.removeMoveModeListener(moveModeUiListener)
         OverlayController.removeRunningListener(runningUiListener)
@@ -633,6 +655,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_NOTIFICATIONS = 1
+        private const val KEY_SCROLL_Y = "settingsScrollY"
         private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 
         private const val THEME_AUTO = "auto"

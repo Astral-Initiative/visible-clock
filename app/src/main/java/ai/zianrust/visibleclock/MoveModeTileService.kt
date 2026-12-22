@@ -15,7 +15,13 @@ class MoveModeTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
+        OverlayController.tileRefresh = { updateTile() }
         updateTile()
+    }
+
+    override fun onStopListening() {
+        OverlayController.tileRefresh = null
+        super.onStopListening()
     }
 
     private fun updateTile() {

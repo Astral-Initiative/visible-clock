@@ -34,6 +34,12 @@ class ClockFormatTest {
     }
 
     @Test
+    fun clockTimeCanHideTheMeridiem() {
+        val now = Instant.parse("2026-04-06T15:49:00Z")
+        assertEquals("3:49", ClockFormat.clockTime(now, utc, use24Hour = false, showMeridiem = false))
+    }
+
+    @Test
     fun weekdayAbbreviationIsUppercase() {
         val now = Instant.parse("2026-04-06T12:00:00Z")
         assertEquals("MON", ClockFormat.weekdayAbbr(now, utc))

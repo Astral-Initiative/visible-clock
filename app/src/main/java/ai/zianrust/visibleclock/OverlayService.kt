@@ -18,7 +18,10 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.format.DateFormat
+import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -75,6 +78,7 @@ class OverlayService : Service() {
     private var clockScale = 1f
     private var alignment = ALIGN_AUTO
     private var edgeSnap = true
+    private var showMeridiem = true
     private var snapAnimator: ValueAnimator? = null
 
     private var windowParams: WindowManager.LayoutParams? = null
@@ -397,10 +401,16 @@ class OverlayService : Service() {
         edgeSnap = enabled
     }
 
+    fun setShowMeridiem(show: Boolean) {
+        showMeridiem = show
+        refitClock()
+    }
+
     private fun syncClockFromPrefs() {
         clockScale = prefs.getClockScale()
         alignment = prefs.getString(Prefs.KEY_CLOCK_ALIGN, ALIGN_AUTO)
         edgeSnap = prefs.getBoolean(Prefs.KEY_EDGE_SNAP, true)
+        showMeridiem = prefs.getBoolean(Prefs.KEY_SHOW_MERIDIEM, true)
     }
 
     fun setAutoRestore(enabled: Boolean) {
@@ -445,9 +455,26 @@ class OverlayService : Service() {
 
     private fun updateClockViews() {
         val now = Instant.now()
-        timeView?.text = ClockFormat.clockTime(now, use24Hour = use24Hour())
+        timeView?.text = timeText(now)
         weekdayView?.text = ClockFormat.weekdayAbbr(now)
         dateView?.text = ClockFormat.dateLine(now)
+    }
+
+    /** The time line, with a smaller AM/PM marker in 12-hour mode. */
+    private fun timeText(now: Instant): CharSequence {
+        val use24 = use24Hour()
+        val text = ClockFormat.clockTime(now, use24Hour = use24, showMeridiem = showMeridiem)
+        if (use24 || !showMeridiem) return text
+        val space = text.lastIndexOf(' ')
+        if (space < 0) return text
+        return SpannableString(text).apply {
+            setSpan(
+                RelativeSizeSpan(MERIDIEM_SCALE),
+                space + 1,
+                text.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
     }
 
     /** Whether the time line uses a 24-hour clock, honoring the Auto setting. */
@@ -462,6 +489,7 @@ class OverlayService : Service() {
     fun refitClock() {
         updateClockViews()
         applyClockScale()
+        clampPositionAndUpdate()
     }
 
     /**
@@ -515,9 +543,15 @@ class OverlayService : Service() {
             }
             entries.forEach { (view, base, _) -> view.textSize = base * scale }
         } finally {
+            updateClockViews()
+            // Clamp against what is really drawn: the probe above is worst-case
+            // and would reserve too much room (especially for "88:88 PM").
+            content.measure(
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
             contentWidthPx = content.measuredWidth
             contentHeightPx = content.measuredHeight
-            updateClockViews()
         }
     }
 
@@ -676,6 +710,7 @@ class OverlayService : Service() {
 
         private const val SNAP_THRESHOLD_DP = 16
         private const val SNAP_DURATION_MS = 150L
+        private const val MERIDIEM_SCALE = 0.6f
 
         // Must match android:textSize in res/layout/overlay_view.xml (in sp).
         const val BASE_TIME_TEXT_SP = 48f

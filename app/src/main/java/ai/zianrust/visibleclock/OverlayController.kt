@@ -18,6 +18,9 @@ object OverlayController {
         }
     var appContext: Context? = null
 
+    /** Set while the quick-settings tile is listening, so it can refresh immediately. */
+    var tileRefresh: (() -> Unit)? = null
+
     private val moveModeListeners = mutableListOf<(Boolean, Boolean) -> Unit>()
     private val runningListeners = mutableListOf<(Boolean) -> Unit>()
 
@@ -56,6 +59,7 @@ object OverlayController {
         appContext?.let { Prefs(it).setBoolean(OverlayService.KEY_MOVE_MODE, enabled) }
         service?.setMoveMode(enabled)
         refreshTile()
+        tileRefresh?.invoke()
         moveModeListeners.toList().forEach { listener ->
             runCatching { listener(enabled, fromOverlay) }
                 .onFailure { VisibleClockLog.e("Move mode UI listener failed", it) }

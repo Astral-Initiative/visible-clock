@@ -230,9 +230,25 @@ class OverlayService : Service() {
         overlayAdded = true
         updateClockViews()
         applyClockScale()
+        applySavedOrDefaultPosition()
         applyAlignment()
         clampPositionAndUpdate()
         return true
+    }
+
+    /**
+     * Restores the saved position, or the first-launch default (right edge,
+     * vertically centered) when no position has been saved yet.
+     */
+    private fun applySavedOrDefaultPosition() {
+        val params = windowParams ?: return
+        params.x = prefs.getInt(KEY_POS_X, 0)
+        val savedY = prefs.getInt(KEY_POS_Y, -1)
+        params.y = if (savedY >= 0) {
+            savedY
+        } else {
+            ((resources.displayMetrics.heightPixels - contentHeightPx) / 2).coerceAtLeast(0)
+        }
     }
 
     private fun onTouch(event: MotionEvent): Boolean {
@@ -419,12 +435,9 @@ class OverlayService : Service() {
         autoTextColor = prefs.isOverlayTextColorAuto()
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         syncClockFromPrefs()
-        windowParams?.let { params ->
-            params.x = prefs.getInt(KEY_POS_X, 0)
-            params.y = prefs.getInt(KEY_POS_Y, 0)
-        }
         applyTextColor()
         applyClockScale()
+        applySavedOrDefaultPosition()
         applyAlignment()
         clampPositionAndUpdate()
         VisibleClockLog.d("Settings reloaded")

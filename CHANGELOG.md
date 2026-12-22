@@ -13,7 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Edge snapping with an On/Off toggle: the clock animates to the nearest screen edge when released.
 - A setting to hide the AM/PM marker; in 12-hour mode it is now drawn smaller than the time.
 - Backup and restore of all settings as a JSON file, from the App settings card.
+- A Reset action that restores every setting to its default value.
 - The app's settings are included in Android's system backup and device transfer.
+
+### Changed
+
+- On first launch the clock starts on the right edge, vertically centered.
+- The default custom text color is now `#10FE06`.
 
 ### Changed
 

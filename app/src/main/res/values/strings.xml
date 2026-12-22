@@ -67,9 +67,14 @@
 
     <!-- Backup -->
     <string name="backup">Backup</string>
-    <string name="backup_summary">Save or restore all settings as a JSON file</string>
+    <string name="backup_summary">Save, restore or reset all settings</string>
     <string name="backup_action">Back up</string>
     <string name="restore_action">Restore</string>
+    <string name="reset_action">Reset</string>
+    <string name="reset_confirm_title">Reset to defaults?</string>
+    <string name="reset_confirm_message">Every setting, including the theme, text color, clock size, alignment and position, goes back to its initial value.</string>
+    <string name="reset_confirm">Reset</string>
+    <string name="reset_done">Settings reset</string>
     <string name="backup_saved">Settings backed up</string>
     <string name="backup_failed">Backup failed: %1$s</string>
     <plurals name="restore_done">

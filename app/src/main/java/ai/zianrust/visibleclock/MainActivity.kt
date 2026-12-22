@@ -169,6 +169,7 @@ class MainActivity : Activity() {
         bindThemeOptions()
         findViewById<TextView>(R.id.backup_settings).setOnClickListener { requestBackup() }
         findViewById<TextView>(R.id.restore_settings).setOnClickListener { requestRestore() }
+        findViewById<TextView>(R.id.reset_settings).setOnClickListener { confirmReset() }
         OverlayController.addRunningListener(runningUiListener)
     }
 
@@ -282,6 +283,28 @@ class MainActivity : Activity() {
             }
         }
         render(prefs.getString(OverlayService.KEY_CLOCK_FORMAT, OverlayService.CLOCK_FORMAT_AUTO))
+    }
+
+    private fun confirmReset() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.reset_confirm_title)
+            .setMessage(R.string.reset_confirm_message)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.reset_confirm) { _, _ -> resetSettings() }
+            .show()
+    }
+
+    private fun resetSettings() {
+        val wasRunning = OverlayController.service != null
+        prefs.reset()
+        // Resetting settings must not silently drop a running overlay.
+        if (wasRunning) prefs.setBoolean(Prefs.KEY_WAS_RUNNING, true)
+        VisibleClockLog.configure(
+            prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT),
+        )
+        OverlayController.service?.reloadSettings()
+        Toast.makeText(this, R.string.reset_done, Toast.LENGTH_SHORT).show()
+        recreate()
     }
 
     private fun requestBackup() {

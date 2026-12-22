@@ -64,7 +64,7 @@
     <string name="move_mode_off">Move mode off</string>
 
     <!-- Bottom panel -->
-    <string name="overlay_size">Overlay size</string>
+    <string name="overlay_area">Overlay area</string>
     <string name="stop">Stop</string>
     <string name="start_overlay">Start overlay</string>
     <string name="overlay_running">Overlay running</string>

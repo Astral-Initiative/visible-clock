@@ -456,7 +456,7 @@
 
             <TextView
                 style="@style/SettingTitle"
-                android:text="@string/overlay_size" />
+                android:text="@string/overlay_area" />
 
             <TextView
                 android:id="@+id/tv_size"

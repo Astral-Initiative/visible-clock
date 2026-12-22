@@ -10,11 +10,13 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -69,6 +71,8 @@ class OverlayService : Service() {
     private var sizeHeightDp = DEFAULT_HEIGHT_DP
 
     private var windowParams: WindowManager.LayoutParams? = null
+    private var contentWidthPx = 0
+    private var contentHeightPx = 0
 
     private var overlayAdded = false
 
@@ -193,6 +197,7 @@ class OverlayService : Service() {
             handled
         }
         root?.setOnClickListener { handleTap() }
+        root?.background = if (OverlayController.moveMode) moveModeBackground() else null
         applyTextColor()
 
         val params = WindowManager.LayoutParams()
@@ -201,17 +206,8 @@ class OverlayService : Service() {
         params.gravity = Gravity.TOP or Gravity.END
         params.width = dpToPx(sizeWidthDp)
         params.height = dpToPx(sizeHeightDp)
-        val metrics = resources.displayMetrics
-        params.x = OverlayDrag.clampEndOffset(
-            prefs.getInt(KEY_POS_X, 0),
-            params.width,
-            metrics.widthPixels,
-        )
-        params.y = OverlayDrag.clampTopOffset(
-            prefs.getInt(KEY_POS_Y, 0),
-            params.height,
-            metrics.heightPixels,
-        )
+        params.x = prefs.getInt(KEY_POS_X, 0)
+        params.y = prefs.getInt(KEY_POS_Y, 0)
         params.flags = baseFlags
         if (!OverlayController.moveMode) {
             params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -222,6 +218,7 @@ class OverlayService : Service() {
         overlayAdded = true
         updateClockViews()
         fitContentToWindow()
+        clampPositionAndUpdate()
         return true
     }
 
@@ -316,18 +313,30 @@ class OverlayService : Service() {
 
     private fun moveWindow(startX: Int, startY: Int, dx: Float, dy: Float) {
         val params = windowParams ?: return
-        val metrics = resources.displayMetrics
-        params.x = OverlayDrag.clampEndOffset(
-            OverlayDrag.applyX(startX, dx.toInt()),
-            params.width,
-            metrics.widthPixels,
-        )
-        params.y = OverlayDrag.clampTopOffset(
-            OverlayDrag.applyY(startY, dy.toInt()),
-            params.height,
-            metrics.heightPixels,
-        )
+        params.x = OverlayDrag.applyX(startX, dx.toInt())
+        params.y = OverlayDrag.applyY(startY, dy.toInt())
+        clampPosition(params)
         root?.let { windowManager.updateViewLayout(it, params) }
+    }
+
+    /**
+     * Keeps the clock itself on screen, not the whole transparent window: the
+     * empty part of a large overlay may leave the display, so the clock can
+     * still be dragged to every edge without shrinking the area first.
+     */
+    private fun clampPosition(params: WindowManager.LayoutParams) {
+        val metrics = resources.displayMetrics
+        val contentWidth = contentWidthPx.takeIf { it > 0 } ?: params.width
+        val contentHeight = contentHeightPx.takeIf { it > 0 } ?: params.height
+        params.x = OverlayDrag.clampEndOffset(params.x, contentWidth, metrics.widthPixels)
+        params.y = OverlayDrag.clampTopOffset(params.y, contentHeight, metrics.heightPixels)
+    }
+
+    private fun clampPositionAndUpdate() {
+        val params = windowParams ?: return
+        clampPosition(params)
+        root?.let { windowManager.updateViewLayout(it, params) }
+        persistPosition()
     }
 
     private fun persistPosition() {
@@ -339,6 +348,7 @@ class OverlayService : Service() {
     fun setMoveMode(enabled: Boolean) {
         OverlayController.moveMode = enabled
         lastTapTime = 0L
+        root?.background = if (enabled) moveModeBackground() else null
         val params = windowParams ?: return
         params.flags = baseFlags
         if (!enabled) {
@@ -346,6 +356,18 @@ class OverlayService : Service() {
         }
         root?.let { windowManager.updateViewLayout(it, params) }
         VisibleClockLog.d("Move mode set to $enabled")
+    }
+
+    /** Translucent accent fill so the draggable area is visible in move mode. */
+    private fun moveModeBackground(): GradientDrawable {
+        val typed = TypedValue()
+        theme.resolveAttribute(android.R.attr.colorAccent, typed, true)
+        val accent = if (typed.resourceId != 0) getColor(typed.resourceId) else typed.data
+        return GradientDrawable().apply {
+            setColor((accent and 0x00FFFFFF) or 0x33000000)
+            setStroke(dpToPx(1), (accent and 0x00FFFFFF) or 0x99000000.toInt())
+            cornerRadius = dpToPx(8).toFloat()
+        }
     }
 
     fun setSize(widthDp: Int, heightDp: Int, refit: Boolean = true) {
@@ -359,7 +381,7 @@ class OverlayService : Service() {
         params.y = OverlayDrag.clampTopOffset(params.y, params.height, metrics.heightPixels)
         if (refit) {
             fitContentToWindow()
-            persistPosition()
+            clampPositionAndUpdate()
         }
         root?.let { windowManager.updateViewLayout(it, params) }
     }
@@ -407,13 +429,7 @@ class OverlayService : Service() {
         super.onConfigurationChanged(newConfig)
         if (autoTextColor) applyTextColor()
         // Rotation or a display change can leave a saved offset off-screen.
-        windowParams?.let { params ->
-            val metrics = resources.displayMetrics
-            params.x = OverlayDrag.clampEndOffset(params.x, params.width, metrics.widthPixels)
-            params.y = OverlayDrag.clampTopOffset(params.y, params.height, metrics.heightPixels)
-            root?.let { windowManager.updateViewLayout(it, params) }
-            persistPosition()
-        }
+        clampPositionAndUpdate()
     }
 
     private fun updateClockViews() {
@@ -488,6 +504,8 @@ class OverlayService : Service() {
             }
             entries.forEach { (view, base, _) -> view.textSize = base * scale }
         } finally {
+            contentWidthPx = content.measuredWidth
+            contentHeightPx = content.measuredHeight
             updateClockViews()
         }
     }

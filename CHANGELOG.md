@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Move mode and overlay size were reworked: dragging now follows the finger without jitter, stays within the screen and is saved once released; the overlay size is set with a live slider instead of +/- buttons.
+- Move mode and the overlay area were reworked: dragging follows the finger without jitter, can reach any screen edge, highlights the overlay area, and is saved once released; the area is set with a live slider instead of +/- buttons.
 
 ## [0.3.2-dev] - 2026-12-22
 

@@ -1,5 +1,6 @@
 package ai.zianrust.visibleclock
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
@@ -16,6 +17,7 @@ class Prefs(context: Context) {
     }
 
     /** Synchronous write for state that must survive an abrupt reboot. */
+    @SuppressLint("ApplySharedPref")
     fun setBooleanNow(key: String, value: Boolean) {
         sp.edit().putBoolean(key, value).commit()
     }

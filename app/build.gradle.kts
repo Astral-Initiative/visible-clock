@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "ai.zianrust.visibleclock"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "ai.zianrust.visibleclock"
         minSdk = 33
-        targetSdk = 34
+        targetSdk = 37
         val appVersion = "0.3.1-dev"
         versionCode = 1
         versionName = appVersion
@@ -44,20 +44,6 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
-    }
-
-    packaging {
-        resources.excludes.addAll(
-            listOf(
-                "META-INF/LICENSE.md",
-                "MLICENSE",
-                "LICENSE",
-                "NOTICE",
-                "META-INF/DEPENDENCIES",
-                "META-INF/notice",
-                "META-INF/licenses",
-            ),
-        )
     }
 }
 

@@ -1,5 +1,6 @@
 package ai.zianrust.visibleclock
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -174,6 +175,8 @@ class OverlayService : Service() {
         get() = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 
+    // The view is added straight to the WindowManager, which provides the params.
+    @SuppressLint("InflateParams")
     private fun createOverlay(): Boolean {
         val view = layoutInflater.inflate(R.layout.overlay_view, null)
         root = view.findViewById(R.id.overlay_root)

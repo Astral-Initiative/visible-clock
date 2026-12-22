@@ -17,7 +17,19 @@
     <string name="source_code_link">%1$s is hosted on GitHub.</string>
 
     <!-- Overlay settings -->
-    <string name="overlay_settings">Overlay settings</string>
+    <string name="overlay">Overlay</string>
+    <string name="appearance">Appearance</string>
+    <string name="snap_to_edges">Snap to edges</string>
+    <string name="snap_to_edges_summary">Stick the clock to the screen edge when released</string>
+    <string name="text_alignment">Text alignment</string>
+    <string name="alignment_auto">Auto</string>
+    <string name="alignment_left">Left</string>
+    <string name="alignment_center">Center</string>
+    <string name="alignment_right">Right</string>
+    <string name="alignment_summary_auto">Follows the clock\'s position</string>
+    <string name="alignment_summary_left">Text aligned to the left</string>
+    <string name="alignment_summary_center">Text centered</string>
+    <string name="alignment_summary_right">Text aligned to the right</string>
     <string name="move_mode">Move mode</string>
     <string name="move_mode_tile">Move Mode</string>
     <string name="move_mode_summary">Drag the clock anywhere on the screen</string>
@@ -64,7 +76,6 @@
     <string name="move_mode_off">Move mode off</string>
 
     <!-- Bottom panel -->
-    <string name="overlay_area">Overlay area</string>
     <string name="clock_size">Clock size</string>
     <string name="clock_size_summary" translatable="false">%1$.2f× (time %2$d sp)</string>
     <string name="stop">Stop</string>
@@ -92,8 +103,6 @@
 
     <!-- Not translated: symbols and machine-readable formats -->
     <string name="text_color_preview" translatable="false">#000000</string>
-    <string name="overlay_size_preview" translatable="false">320 \u00d7 180 dp</string>
-    <string name="size_summary" translatable="false">%1$d \u00d7 %2$d dp</string>
     <string name="hex_color_hint" translatable="false">#RRGGBB</string>
     <string name="hex_color_format" translatable="false">#%06X</string>
 

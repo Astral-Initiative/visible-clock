@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Clock size slider (0.5x-2.0x) and a text alignment choice (Auto, Left, Center, Right) for the overlay.
+- Edge snapping with an On/Off toggle: the clock animates to the nearest screen edge when released.
+
 ### Changed
 
-- Move mode and the overlay area were reworked: dragging follows the finger without jitter, can reach any screen edge, highlights the overlay area, and is saved once released; the area is set with a live slider instead of +/- buttons.
+- The overlay window now wraps the clock, so there is no invisible touch area, and move mode highlights exactly what can be dragged.
+- Dragging follows the finger without jitter, can reach every screen edge, and is saved once released.
+- The overlay settings are split into Overlay and Appearance cards, and About starts collapsed.
 
 ## [0.3.2-dev] - 2026-12-22
 

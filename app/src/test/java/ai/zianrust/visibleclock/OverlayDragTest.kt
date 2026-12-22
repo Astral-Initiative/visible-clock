@@ -59,4 +59,19 @@ class OverlayDragTest {
     fun snapTargetHandlesTinyRange() {
         assertEquals(0, OverlayDrag.snapTarget(10, 20, 40))
     }
+
+    @Test
+    fun autoAlignmentFollowsTheClockPosition() {
+        // Fully right, middle and fully left for a 900 px wide range.
+        assertEquals(OverlayDrag.Alignment.RIGHT, OverlayDrag.autoAlignment(0, 900))
+        assertEquals(OverlayDrag.Alignment.RIGHT, OverlayDrag.autoAlignment(299, 900))
+        assertEquals(OverlayDrag.Alignment.CENTER, OverlayDrag.autoAlignment(450, 900))
+        assertEquals(OverlayDrag.Alignment.LEFT, OverlayDrag.autoAlignment(601, 900))
+        assertEquals(OverlayDrag.Alignment.LEFT, OverlayDrag.autoAlignment(900, 900))
+    }
+
+    @Test
+    fun autoAlignmentHandlesNoRoom() {
+        assertEquals(OverlayDrag.Alignment.RIGHT, OverlayDrag.autoAlignment(0, 0))
+    }
 }

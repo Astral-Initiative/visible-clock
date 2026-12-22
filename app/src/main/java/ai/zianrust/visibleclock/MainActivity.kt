@@ -106,6 +106,17 @@ class MainActivity : Activity() {
             VisibleClockLog.d("Auto-boot after reboot set to $enabled")
         }
 
+        bindActionPair(
+            R.id.snap_off,
+            R.id.snap_on,
+            prefs.getBoolean(Prefs.KEY_EDGE_SNAP, true),
+        ) { enabled ->
+            prefs.setBoolean(Prefs.KEY_EDGE_SNAP, enabled)
+            OverlayController.service?.setEdgeSnap(enabled)
+        }
+
+        bindAlignment()
+
         bindClockSizeControl(sizeSeek)
 
         start.setOnClickListener { onStartClicked() }
@@ -127,7 +138,7 @@ class MainActivity : Activity() {
             R.id.content_about,
             R.id.chevron_about,
             Prefs.KEY_ABOUT_EXPANDED,
-            expandedByDefault = true,
+            expandedByDefault = false,
         )
         bindCollapsibleSection(
             R.id.header_developer,
@@ -251,6 +262,46 @@ class MainActivity : Activity() {
             }
         }
         render(prefs.getString(OverlayService.KEY_CLOCK_FORMAT, OverlayService.CLOCK_FORMAT_AUTO))
+    }
+
+    private fun bindAlignment() {
+        val pill = findViewById<TextView>(R.id.align_pill)
+        val summary = findViewById<TextView>(R.id.tv_align_summary)
+        var mode = prefs.getString(Prefs.KEY_CLOCK_ALIGN, OverlayService.ALIGN_AUTO)
+
+        fun label(value: String): Int = when (value) {
+            OverlayService.ALIGN_LEFT -> R.string.alignment_left
+            OverlayService.ALIGN_CENTER -> R.string.alignment_center
+            OverlayService.ALIGN_RIGHT -> R.string.alignment_right
+            else -> R.string.alignment_auto
+        }
+
+        fun description(value: String): Int = when (value) {
+            OverlayService.ALIGN_LEFT -> R.string.alignment_summary_left
+            OverlayService.ALIGN_CENTER -> R.string.alignment_summary_center
+            OverlayService.ALIGN_RIGHT -> R.string.alignment_summary_right
+            else -> R.string.alignment_summary_auto
+        }
+
+        fun next(value: String): String = when (value) {
+            OverlayService.ALIGN_AUTO -> OverlayService.ALIGN_LEFT
+            OverlayService.ALIGN_LEFT -> OverlayService.ALIGN_CENTER
+            OverlayService.ALIGN_CENTER -> OverlayService.ALIGN_RIGHT
+            else -> OverlayService.ALIGN_AUTO
+        }
+
+        fun render(value: String) {
+            pill.text = getString(label(value))
+            summary.text = getString(description(value))
+        }
+
+        render(mode)
+        pill.setOnClickListener {
+            mode = next(mode)
+            prefs.setString(Prefs.KEY_CLOCK_ALIGN, mode)
+            OverlayController.service?.setAlignment(mode)
+            render(mode)
+        }
     }
 
     private fun applyOverlayTextColor(auto: Boolean, color: Int) {

@@ -530,18 +530,18 @@ class OverlayService : Service() {
         root?.gravity = Gravity.TOP or horizontal
     }
 
-    /** Resolves Auto from where the clock sits on screen. */
+    /** Resolves Auto from how far the clock sits from the right edge. */
     private fun currentAlignment(): String {
         if (alignment != ALIGN_AUTO) return alignment
         val params = windowParams ?: return ALIGN_RIGHT
         val metrics = resources.displayMetrics
         val width = root?.width?.takeIf { it > 0 } ?: contentWidthPx
         if (width <= 0) return ALIGN_RIGHT
-        val center = metrics.widthPixels - params.x - width / 2f
-        return when {
-            center < metrics.widthPixels / 3f -> ALIGN_LEFT
-            center > metrics.widthPixels * 2f / 3f -> ALIGN_RIGHT
-            else -> ALIGN_CENTER
+        val maxX = (metrics.widthPixels - width).coerceAtLeast(0)
+        return when (OverlayDrag.autoAlignment(params.x, maxX)) {
+            OverlayDrag.Alignment.LEFT -> ALIGN_LEFT
+            OverlayDrag.Alignment.CENTER -> ALIGN_CENTER
+            OverlayDrag.Alignment.RIGHT -> ALIGN_RIGHT
         }
     }
 

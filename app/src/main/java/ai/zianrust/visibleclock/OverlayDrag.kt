@@ -9,9 +9,21 @@ package ai.zianrust.visibleclock
  */
 object OverlayDrag {
 
+    enum class Alignment { LEFT, CENTER, RIGHT }
+
     fun applyX(x: Int, dx: Int): Int = x - dx
 
     fun applyY(y: Int, dy: Int): Int = y + dy
+
+    /** Auto alignment from the drag offset: near an edge follows that edge. */
+    fun autoAlignment(offset: Int, maxOffset: Int): Alignment {
+        val max = maxOffset.coerceAtLeast(0)
+        return when {
+            offset <= max / 3f -> Alignment.RIGHT
+            offset >= max * 2f / 3f -> Alignment.LEFT
+            else -> Alignment.CENTER
+        }
+    }
 
     /** Keeps a window anchored to the end edge fully on screen. */
     fun clampEndOffset(x: Int, windowWidth: Int, screenWidth: Int): Int {

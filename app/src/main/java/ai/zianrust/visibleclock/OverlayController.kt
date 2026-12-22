@@ -1,5 +1,6 @@
 package ai.zianrust.visibleclock
 
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
 import android.service.quicksettings.TileService
@@ -7,6 +8,9 @@ import android.service.quicksettings.TileService
 object OverlayController {
 
     var moveMode: Boolean = false
+
+    // Held for the app's lifetime and cleared in OverlayService.onDestroy.
+    @SuppressLint("StaticFieldLeak")
     var service: OverlayService? = null
         set(value) {
             field = value

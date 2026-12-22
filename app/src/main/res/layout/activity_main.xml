@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
@@ -165,6 +166,7 @@
                             <LinearLayout
                                 android:id="@+id/color_bw"
                                 style="@style/ThemeOptionGroup"
+                                tools:ignore="UseCompoundDrawables"
                                 android:layout_marginStart="4dp">
 
                                 <TextView
@@ -301,6 +303,7 @@
                         <LinearLayout
                             android:id="@+id/theme_amoled"
                             style="@style/ThemeOptionGroup"
+                            tools:ignore="UseCompoundDrawables"
                             android:layout_marginStart="4dp">
 
                             <TextView
@@ -462,7 +465,8 @@
                 android:stateListAnimator="@null"
                 android:text="@string/stop"
                 android:textAllCaps="false"
-                android:textColor="@color/stop_button_text" />
+                android:textColor="@color/stop_button_text"
+                tools:ignore="ButtonStyle" />
 
             <Button
                 android:id="@+id/btn_start"
@@ -476,7 +480,8 @@
                 android:foreground="?android:attr/selectableItemBackground"
                 android:text="@string/start_overlay"
                 android:textAllCaps="false"
-                android:textColor="@color/start_button_text" />
+                android:textColor="@color/start_button_text"
+                tools:ignore="ButtonStyle" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -5,7 +5,7 @@
 
 <div align="left">
    
-[![Android](https://github.com/zianrust/visible-clock/actions/workflows/android.yml/badge.svg)](https://github.com/zianrust/visible-clock/actions/workflows/android.yml)
+[![Android](https://github.com/zianrust/visible-clock/actions/workflows/release.yml/badge.svg)](https://github.com/zianrust/visible-clock/actions/workflows/release.yml)
 
 </div>
 <div align="center">
@@ -173,7 +173,7 @@ risk.
 
 ## Continuous integration
 
-`.github/workflows/android.yml`:
+`.github/workflows/release.yml`:
 
 - `workflow_dispatch`: builds a debug APK and uploads it as a workflow artifact.
 - Pushing a version tag such as `v0.1.0-dev`: builds a **signed** release APK and

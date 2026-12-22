@@ -79,6 +79,10 @@
                         android:text="@string/about_source"
                         android:textColorHighlight="@android:color/transparent"
                         android:textColorLink="?android:attr/colorAccent" />
+
+                    <TextView
+                        style="@style/AboutText"
+                        android:text="@string/about_license" />
                 </LinearLayout>
             </LinearLayout>
 

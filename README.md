@@ -5,7 +5,7 @@
 
 <div align="left">
    
-[![Android](https://github.com/zianrust/visible-clock/actions/workflows/release.yml/badge.svg)](https://github.com/zianrust/visible-clock/actions/workflows/release.yml)
+[![Releases](https://github.com/zianrust/visible-clock/actions/workflows/release.yml/badge.svg)](https://github.com/zianrust/visible-clock/actions/workflows/release.yml)
 
 </div>
 <div align="center">

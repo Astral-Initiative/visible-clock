@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- An adaptive launcher icon with a monochrome layer for themed icons, and a clock icon for the overlay notification.
+- An adaptive launcher icon with a monochrome layer for themed icons, and a matching clock icon for the overlay notification.
 
 ### Changed
 

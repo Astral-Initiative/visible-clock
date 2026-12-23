@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The color picker remembers the last four used colors as quick shortcuts.
 - Separate colors for the time, weekday and date lines.
+- The order of the time, weekday and date lines can be changed.
+- Per-line size sliders for the time, weekday and date, multiplied with the clock size.
+- Each of the time, weekday and date lines can be hidden (at least one stays visible).
 
 ### Changed
 

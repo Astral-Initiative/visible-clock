@@ -83,6 +83,10 @@ class OverlayService : Service() {
     private var alignment = ALIGN_AUTO
     private var edgeSnap = true
     private var showMeridiem = true
+    private var lineOrder = LineOrder.DEFAULT
+    private var separateLineSizes = false
+    private val lineSizeScales = floatArrayOf(1f, 1f, 1f)
+    private val lineVisible = booleanArrayOf(true, true, true)
     private var snapAnimator: ValueAnimator? = null
 
     private var windowParams: WindowManager.LayoutParams? = null
@@ -214,6 +218,8 @@ class OverlayService : Service() {
         root?.setOnClickListener { handleTap() }
         root?.background = if (OverlayController.moveMode) moveModeBackground() else null
         applyTextColor()
+        applyLineOrder()
+        applyLineVisibility()
 
         val params = WindowManager.LayoutParams()
         params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -425,11 +431,46 @@ class OverlayService : Service() {
         refitClock()
     }
 
+    /** Reorders the lines; the caller persists the order. */
+    fun setLineOrder(order: List<String>) {
+        lineOrder = order
+        applyLineOrder()
+        refitClock()
+    }
+
+    fun setLineSizesSeparate(separate: Boolean) {
+        separateLineSizes = separate
+        refitClock()
+    }
+
+    /** Per-line size multiplier (0 = time, 1 = weekday, 2 = date). */
+    fun setLineSize(index: Int, scale: Float) {
+        if (index !in lineSizeScales.indices) return
+        lineSizeScales[index] = scale.coerceIn(MIN_SCALE, MAX_SCALE)
+        refitClock()
+    }
+
+    /** Shows or hides one line (0 = time, 1 = weekday, 2 = date). */
+    fun setLineVisible(index: Int, visible: Boolean) {
+        if (index !in lineVisible.indices) return
+        lineVisible[index] = visible
+        applyLineVisibility()
+        refitClock()
+    }
+
     private fun syncClockFromPrefs() {
         clockScale = prefs.getClockScale()
         alignment = prefs.getString(Prefs.KEY_CLOCK_ALIGN, ALIGN_AUTO)
         edgeSnap = prefs.getBoolean(Prefs.KEY_EDGE_SNAP, true)
         showMeridiem = prefs.getBoolean(Prefs.KEY_SHOW_MERIDIEM, true)
+        lineOrder = prefs.getLineOrder()
+        separateLineSizes = prefs.areLineSizesSeparate()
+        lineSizeScales[0] = prefs.getLineSize(Prefs.KEY_LINE_SIZE_TIME)
+        lineSizeScales[1] = prefs.getLineSize(Prefs.KEY_LINE_SIZE_WEEKDAY)
+        lineSizeScales[2] = prefs.getLineSize(Prefs.KEY_LINE_SIZE_DATE)
+        lineVisible[0] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_TIME, true)
+        lineVisible[1] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_WEEKDAY, true)
+        lineVisible[2] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_DATE, true)
     }
 
     /** Re-reads persisted settings, for example after restoring a backup. */
@@ -438,6 +479,8 @@ class OverlayService : Service() {
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         syncClockFromPrefs()
         applyTextColor()
+        applyLineOrder()
+        applyLineVisibility()
         applyClockScale()
         applySavedOrDefaultPosition()
         applyAlignment()
@@ -567,7 +610,7 @@ class OverlayService : Service() {
             entries.forEach { (view, _, probe) -> view.text = probe }
             var scale = clockScale
             for (i in 0 until 6) {
-                entries.forEach { (view, base, _) -> view.textSize = base * scale }
+                entries.forEach { (view, base, _) -> view.textSize = base * scale * lineFactor(view) }
                 // Measure unconstrained so the time stays on one line and we see
                 // the natural size the content wants to be.
                 content.measure(
@@ -587,7 +630,7 @@ class OverlayService : Service() {
                 if (ratio >= 0.999f) break
                 scale *= ratio
             }
-            entries.forEach { (view, base, _) -> view.textSize = base * scale }
+            entries.forEach { (view, base, _) -> view.textSize = base * scale * lineFactor(view) }
         } finally {
             updateClockViews()
             // Clamp against what is really drawn: the probe above is worst-case
@@ -599,6 +642,44 @@ class OverlayService : Service() {
             contentWidthPx = content.measuredWidth
             contentHeightPx = content.measuredHeight
         }
+    }
+
+    /** Per-line size multiplier, applied on top of the clock size. */
+    private fun lineFactor(view: TextView): Float = if (!separateLineSizes) {
+        1f
+    } else {
+        when (view) {
+            timeView -> lineSizeScales[0]
+            weekdayView -> lineSizeScales[1]
+            dateView -> lineSizeScales[2]
+            else -> 1f
+        }
+    }
+
+    /** Re-stacks the three lines in the saved top-to-bottom order. */
+    private fun applyLineOrder() {
+        val container = root ?: return
+        val byLine = mapOf(
+            LineOrder.TIME to timeView,
+            LineOrder.WEEKDAY to weekdayView,
+            LineOrder.DATE to dateView,
+        )
+        val ordered = lineOrder.mapNotNull { byLine[it] }
+        if (ordered.size != 3) return
+        container.removeAllViews()
+        ordered.forEachIndexed { index, view ->
+            // Only the first line sits flush; the others keep the usual spacing.
+            (view.layoutParams as? LinearLayout.LayoutParams)?.topMargin = if (index == 0) 0 else dpToPx(4)
+            container.addView(view)
+        }
+    }
+
+    /** Shows or hides the lines; at least one always stays visible. */
+    private fun applyLineVisibility() {
+        if (lineVisible.none { it }) lineVisible[0] = true
+        timeView?.visibility = if (lineVisible[0]) View.VISIBLE else View.GONE
+        weekdayView?.visibility = if (lineVisible[1]) View.VISIBLE else View.GONE
+        dateView?.visibility = if (lineVisible[2]) View.VISIBLE else View.GONE
     }
 
     private fun applyAlignment() {

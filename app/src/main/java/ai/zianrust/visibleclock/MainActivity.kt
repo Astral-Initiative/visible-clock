@@ -96,6 +96,7 @@ class MainActivity : Activity() {
         bindColorOptions()
         bindClockFormatOptions()
         bindLineOrderOptions()
+        bindLineVisibilityOptions()
         bindActionPair(
             R.id.meridiem_off,
             R.id.meridiem_on,
@@ -830,6 +831,34 @@ class MainActivity : Activity() {
                     order = LineOrder.cycle(order, index)
                     prefs.setLineOrder(order)
                     OverlayController.service?.setLineOrder(order)
+                    render()
+                }
+            }
+        }
+
+        render()
+    }
+
+    private fun bindLineVisibilityOptions() {
+        val entries = listOf(
+            Triple(R.id.line_visible_time, Prefs.KEY_LINE_VISIBLE_TIME, 0),
+            Triple(R.id.line_visible_weekday, Prefs.KEY_LINE_VISIBLE_WEEKDAY, 1),
+            Triple(R.id.line_visible_date, Prefs.KEY_LINE_VISIBLE_DATE, 2),
+        )
+
+        fun render() {
+            val shown = entries.map { prefs.getBoolean(it.second, true) }
+            entries.forEachIndexed { index, (id, key, serviceIndex) ->
+                val pill = findViewById<TextView>(id)
+                styleAction(pill, selected = shown[index])
+                pill.setOnClickListener {
+                    val visible = prefs.getBoolean(key, true)
+                    if (visible && shown.count { it } <= 1) {
+                        Toast.makeText(this, R.string.keep_one_line_visible, Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    prefs.setBoolean(key, !visible)
+                    OverlayController.service?.setLineVisible(serviceIndex, !visible)
                     render()
                 }
             }

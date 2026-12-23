@@ -86,6 +86,7 @@ class OverlayService : Service() {
     private var lineOrder = LineOrder.DEFAULT
     private var separateLineSizes = false
     private val lineSizeScales = floatArrayOf(1f, 1f, 1f)
+    private val lineVisible = booleanArrayOf(true, true, true)
     private var snapAnimator: ValueAnimator? = null
 
     private var windowParams: WindowManager.LayoutParams? = null
@@ -218,6 +219,7 @@ class OverlayService : Service() {
         root?.background = if (OverlayController.moveMode) moveModeBackground() else null
         applyTextColor()
         applyLineOrder()
+        applyLineVisibility()
 
         val params = WindowManager.LayoutParams()
         params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -448,6 +450,14 @@ class OverlayService : Service() {
         refitClock()
     }
 
+    /** Shows or hides one line (0 = time, 1 = weekday, 2 = date). */
+    fun setLineVisible(index: Int, visible: Boolean) {
+        if (index !in lineVisible.indices) return
+        lineVisible[index] = visible
+        applyLineVisibility()
+        refitClock()
+    }
+
     private fun syncClockFromPrefs() {
         clockScale = prefs.getClockScale()
         alignment = prefs.getString(Prefs.KEY_CLOCK_ALIGN, ALIGN_AUTO)
@@ -458,6 +468,9 @@ class OverlayService : Service() {
         lineSizeScales[0] = prefs.getLineSize(Prefs.KEY_LINE_SIZE_TIME)
         lineSizeScales[1] = prefs.getLineSize(Prefs.KEY_LINE_SIZE_WEEKDAY)
         lineSizeScales[2] = prefs.getLineSize(Prefs.KEY_LINE_SIZE_DATE)
+        lineVisible[0] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_TIME, true)
+        lineVisible[1] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_WEEKDAY, true)
+        lineVisible[2] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_DATE, true)
     }
 
     /** Re-reads persisted settings, for example after restoring a backup. */
@@ -467,6 +480,7 @@ class OverlayService : Service() {
         syncClockFromPrefs()
         applyTextColor()
         applyLineOrder()
+        applyLineVisibility()
         applyClockScale()
         applySavedOrDefaultPosition()
         applyAlignment()
@@ -658,6 +672,14 @@ class OverlayService : Service() {
             (view.layoutParams as? LinearLayout.LayoutParams)?.topMargin = if (index == 0) 0 else dpToPx(4)
             container.addView(view)
         }
+    }
+
+    /** Shows or hides the lines; at least one always stays visible. */
+    private fun applyLineVisibility() {
+        if (lineVisible.none { it }) lineVisible[0] = true
+        timeView?.visibility = if (lineVisible[0]) View.VISIBLE else View.GONE
+        weekdayView?.visibility = if (lineVisible[1]) View.VISIBLE else View.GONE
+        dateView?.visibility = if (lineVisible[2]) View.VISIBLE else View.GONE
     }
 
     private fun applyAlignment() {

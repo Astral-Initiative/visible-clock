@@ -55,6 +55,9 @@
     <string name="recent_color_format">Recent color #%1$06X</string>
     <string name="line_order">Line order</string>
     <string name="line_order_summary">Top to bottom; tap a pill to change it</string>
+    <string name="visible_lines">Visible lines</string>
+    <string name="visible_lines_summary">Tap a line to show or hide it</string>
+    <string name="keep_one_line_visible">At least one line must stay visible</string>
     <string name="separate_line_sizes">Separate line sizes</string>
     <string name="separate_line_sizes_summary">Fine-tune each line on top of the clock size</string>
     <string name="line_size_format" translatable="false">%1$s %2$.2f×</string>

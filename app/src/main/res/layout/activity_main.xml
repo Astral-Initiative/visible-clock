@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    tools:ignore="TooManyViews">
+    tools:ignore="TooManyViews,TooDeepLayout">
 
     <ScrollView
         android:id="@+id/settings_scroll"
@@ -25,26 +25,49 @@
             android:paddingEnd="20dp"
             android:paddingBottom="24dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/app_subtitle"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/app_subtitle"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/open_info"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/about"
+                    android:src="@drawable/ic_settings"
+                    android:tint="?android:attr/textColorPrimary" />
+            </LinearLayout>
 
             <LinearLayout style="@style/SectionCard">
 
                 <LinearLayout
-                    android:id="@+id/header_about"
+                    android:id="@+id/header_overlay"
                     style="@style/CardHeader"
                     android:background="?android:attr/selectableItemBackground"
                     android:clickable="true"
@@ -54,51 +77,17 @@
                         style="@style/SectionLabel"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="@string/about" />
+                        android:text="@string/overlay" />
 
                     <ImageView
-                        android:id="@+id/chevron_about"
+                        android:id="@+id/chevron_overlay"
                         style="@style/SectionChevron"
                         android:importantForAccessibility="no" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/content_about"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="16dp"
-                    android:paddingTop="0dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="12dp">
-
-                    <TextView
-                        style="@style/AboutText"
-                        android:text="@string/about_author" />
-
-                    <TextView
-                        android:id="@+id/about_source"
-                        style="@style/AboutText"
-                        android:text="@string/about_source"
-                        android:textColorHighlight="@android:color/transparent"
-                        android:textColorLink="?android:attr/colorAccent" />
-
-                    <TextView
-                        style="@style/AboutText"
-                        android:text="@string/about_license" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout style="@style/SectionCard">
-
-                <LinearLayout style="@style/CardHeader">
-
-                    <TextView
-                        style="@style/SectionLabel"
-                        android:text="@string/overlay" />
-                </LinearLayout>
-
-                <LinearLayout style="@style/SettingsGroup">
+                    android:id="@+id/content_overlay"
+                    style="@style/SettingsGroup">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -248,14 +237,32 @@
 
             <LinearLayout style="@style/SectionCard">
 
-                <LinearLayout style="@style/CardHeader">
+                <LinearLayout
+                    android:id="@+id/header_appearance"
+                    style="@style/CardHeader"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
 
                     <TextView
                         style="@style/SectionLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
                         android:text="@string/appearance" />
+
+                    <ImageView
+                        android:id="@+id/chevron_appearance"
+                        style="@style/SectionChevron"
+                        android:importantForAccessibility="no" />
                 </LinearLayout>
 
-                <LinearLayout style="@style/SettingsGroup">
+                <LinearLayout
+                    android:id="@+id/content_appearance"
+                    style="@style/SettingsGroup">
+
+                    <TextView
+                        style="@style/GroupTitle"
+                        android:text="@string/group_look" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -310,141 +317,272 @@
                                 android:layout_marginStart="4dp"
                                 android:text="@string/color_custom" />
                         </LinearLayout>
+                    </LinearLayout>
 
-                        <TextView
-                            style="@style/SettingTitle"
-                            android:layout_marginTop="16dp"
-                            android:text="@string/separate_line_colors" />
-
-                        <TextView
-                            style="@style/SettingSummary"
-                            android:text="@string/separate_line_colors_summary" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
 
                         <LinearLayout
+                            android:id="@+id/header_lines"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/line_colors_off"
-                                style="@style/SettingAction"
-                                android:text="@string/off" />
-
-                            <TextView
-                                android:id="@+id/line_colors_on"
-                                style="@style/SettingAction"
-                                android:layout_marginStart="8dp"
-                                android:text="@string/on" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/line_color_options"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:background="?android:attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="48dp"
                             android:orientation="horizontal"
-                            android:visibility="gone">
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp">
 
                             <TextView
-                                android:id="@+id/line_color_time"
-                                style="@style/ThemeOption"
-                                android:text="@string/line_color_time" />
+                                style="@style/SettingTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:text="@string/lines" />
 
-                            <TextView
-                                android:id="@+id/line_color_weekday"
-                                style="@style/ThemeOption"
-                                android:layout_marginStart="4dp"
-                                android:text="@string/line_color_weekday" />
-
-                            <TextView
-                                android:id="@+id/line_color_date"
-                                style="@style/ThemeOption"
-                                android:layout_marginStart="4dp"
-                                android:text="@string/line_color_date" />
+                            <ImageView
+                                android:id="@+id/chevron_lines"
+                                style="@style/SectionChevron"
+                                android:importantForAccessibility="no" />
                         </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingStart="16dp"
-                        android:paddingTop="12dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="12dp">
-
-                        <TextView
-                            style="@style/SettingTitle"
-                            android:text="@string/line_order" />
-
-                        <TextView
-                            style="@style/SettingSummary"
-                            android:text="@string/line_order_summary" />
 
                         <LinearLayout
+                            android:id="@+id/content_lines"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:orientation="horizontal">
+                            android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/line_order_top"
-                                style="@style/ThemeOption" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="16dp"
+                                android:paddingTop="12dp"
+                                android:paddingEnd="16dp"
+                                android:paddingBottom="12dp">
 
-                            <TextView
-                                android:id="@+id/line_order_middle"
-                                style="@style/ThemeOption"
-                                android:layout_marginStart="4dp" />
+                                <TextView
+                                    style="@style/SettingTitle"
+                                    android:text="@string/separate_line_colors" />
 
-                            <TextView
-                                android:id="@+id/line_order_bottom"
-                                style="@style/ThemeOption"
-                                android:layout_marginStart="4dp" />
+                                <TextView
+                                    style="@style/SettingSummary"
+                                    android:text="@string/separate_line_colors_summary" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/line_colors_off"
+                                        style="@style/SettingAction"
+                                        android:text="@string/off" />
+
+                                    <TextView
+                                        android:id="@+id/line_colors_on"
+                                        style="@style/SettingAction"
+                                        android:layout_marginStart="8dp"
+                                        android:text="@string/on" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/line_color_options"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:orientation="horizontal"
+                                    android:visibility="gone">
+
+                                    <TextView
+                                        android:id="@+id/line_color_time"
+                                        style="@style/ThemeOption"
+                                        android:text="@string/line_color_time" />
+
+                                    <TextView
+                                        android:id="@+id/line_color_weekday"
+                                        style="@style/ThemeOption"
+                                        android:layout_marginStart="4dp"
+                                        android:text="@string/line_color_weekday" />
+
+                                    <TextView
+                                        android:id="@+id/line_color_date"
+                                        style="@style/ThemeOption"
+                                        android:layout_marginStart="4dp"
+                                        android:text="@string/line_color_date" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="16dp"
+                                android:paddingTop="12dp"
+                                android:paddingEnd="16dp"
+                                android:paddingBottom="12dp">
+
+                                <TextView
+                                    style="@style/SettingTitle"
+                                    android:text="@string/line_order" />
+
+                                <TextView
+                                    style="@style/SettingSummary"
+                                    android:text="@string/line_order_summary" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/line_order_top"
+                                        style="@style/ThemeOption" />
+
+                                    <TextView
+                                        android:id="@+id/line_order_middle"
+                                        style="@style/ThemeOption"
+                                        android:layout_marginStart="4dp" />
+
+                                    <TextView
+                                        android:id="@+id/line_order_bottom"
+                                        style="@style/ThemeOption"
+                                        android:layout_marginStart="4dp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="16dp"
+                                android:paddingTop="12dp"
+                                android:paddingEnd="16dp"
+                                android:paddingBottom="12dp">
+
+                                <TextView
+                                    style="@style/SettingTitle"
+                                    android:text="@string/visible_lines" />
+
+                                <TextView
+                                    style="@style/SettingSummary"
+                                    android:text="@string/visible_lines_summary" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/line_visible_time"
+                                        style="@style/ThemeOption"
+                                        android:text="@string/line_color_time" />
+
+                                    <TextView
+                                        android:id="@+id/line_visible_weekday"
+                                        style="@style/ThemeOption"
+                                        android:layout_marginStart="4dp"
+                                        android:text="@string/line_color_weekday" />
+
+                                    <TextView
+                                        android:id="@+id/line_visible_date"
+                                        style="@style/ThemeOption"
+                                        android:layout_marginStart="4dp"
+                                        android:text="@string/line_color_date" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="16dp"
+                                android:paddingTop="12dp"
+                                android:paddingEnd="16dp"
+                                android:paddingBottom="16dp">
+
+                                <TextView
+                                    style="@style/SettingTitle"
+                                    android:text="@string/separate_line_sizes" />
+
+                                <TextView
+                                    style="@style/SettingSummary"
+                                    android:text="@string/separate_line_sizes_summary" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/line_sizes_off"
+                                        style="@style/SettingAction"
+                                        android:text="@string/off" />
+
+                                    <TextView
+                                        android:id="@+id/line_sizes_on"
+                                        style="@style/SettingAction"
+                                        android:layout_marginStart="8dp"
+                                        android:text="@string/on" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/line_size_options"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <TextView
+                                        android:id="@+id/tv_line_size_time"
+                                        style="@style/SettingSummary"
+                                        android:layout_marginTop="12dp" />
+
+                                    <SeekBar
+                                        android:id="@+id/line_size_time_seek"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:paddingStart="0dp"
+                                        android:paddingEnd="0dp" />
+
+                                    <TextView
+                                        android:id="@+id/tv_line_size_weekday"
+                                        style="@style/SettingSummary"
+                                        android:layout_marginTop="12dp" />
+
+                                    <SeekBar
+                                        android:id="@+id/line_size_weekday_seek"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:paddingStart="0dp"
+                                        android:paddingEnd="0dp" />
+
+                                    <TextView
+                                        android:id="@+id/tv_line_size_date"
+                                        style="@style/SettingSummary"
+                                        android:layout_marginTop="12dp" />
+
+                                    <SeekBar
+                                        android:id="@+id/line_size_date_seek"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:paddingStart="0dp"
+                                        android:paddingEnd="0dp" />
+                                </LinearLayout>
+                            </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingStart="16dp"
-                        android:paddingTop="12dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="12dp">
-
-                        <TextView
-                            style="@style/SettingTitle"
-                            android:text="@string/visible_lines" />
-
-                        <TextView
-                            style="@style/SettingSummary"
-                            android:text="@string/visible_lines_summary" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/line_visible_time"
-                                style="@style/ThemeOption"
-                                android:text="@string/line_color_time" />
-
-                            <TextView
-                                android:id="@+id/line_visible_weekday"
-                                style="@style/ThemeOption"
-                                android:layout_marginStart="4dp"
-                                android:text="@string/line_color_weekday" />
-
-                            <TextView
-                                android:id="@+id/line_visible_date"
-                                style="@style/ThemeOption"
-                                android:layout_marginStart="4dp"
-                                android:text="@string/line_color_date" />
-                        </LinearLayout>
-                    </LinearLayout>
+                    <TextView
+                        style="@style/GroupTitle"
+                        android:text="@string/group_clock" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -577,199 +715,14 @@
                             android:layout_marginTop="4dp"
                             android:paddingStart="0dp"
                             android:paddingEnd="0dp" />
-
-                        <TextView
-                            style="@style/SettingTitle"
-                            android:layout_marginTop="16dp"
-                            android:text="@string/separate_line_sizes" />
-
-                        <TextView
-                            style="@style/SettingSummary"
-                            android:text="@string/separate_line_sizes_summary" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/line_sizes_off"
-                                style="@style/SettingAction"
-                                android:text="@string/off" />
-
-                            <TextView
-                                android:id="@+id/line_sizes_on"
-                                style="@style/SettingAction"
-                                android:layout_marginStart="8dp"
-                                android:text="@string/on" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/line_size_options"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:id="@+id/tv_line_size_time"
-                                style="@style/SettingSummary"
-                                android:layout_marginTop="12dp" />
-
-                            <SeekBar
-                                android:id="@+id/line_size_time_seek"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:paddingStart="0dp"
-                                android:paddingEnd="0dp" />
-
-                            <TextView
-                                android:id="@+id/tv_line_size_weekday"
-                                style="@style/SettingSummary"
-                                android:layout_marginTop="12dp" />
-
-                            <SeekBar
-                                android:id="@+id/line_size_weekday_seek"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:paddingStart="0dp"
-                                android:paddingEnd="0dp" />
-
-                            <TextView
-                                android:id="@+id/tv_line_size_date"
-                                style="@style/SettingSummary"
-                                android:layout_marginTop="12dp" />
-
-                            <SeekBar
-                                android:id="@+id/line_size_date_seek"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:paddingStart="0dp"
-                                android:paddingEnd="0dp" />
-                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
             <LinearLayout style="@style/SectionCard">
 
-                <LinearLayout style="@style/CardHeader">
-
-                    <TextView
-                        style="@style/SectionLabel"
-                        android:text="@string/app_settings" />
-                </LinearLayout>
-
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="16dp"
-                    android:paddingTop="0dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="16dp">
-
-                    <TextView
-                        style="@style/SettingTitle"
-                        android:text="@string/theme" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_summary"
-                        style="@style/SettingSummary"
-                        android:text="@string/theme_summary_auto" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/theme_auto"
-                            style="@style/ThemeOption"
-                            android:text="@string/color_auto" />
-
-                        <LinearLayout
-                            android:id="@+id/theme_amoled"
-                            style="@style/ThemeOptionGroup"
-                            tools:ignore="UseCompoundDrawables"
-                            android:layout_marginStart="4dp">
-
-                            <TextView
-                                android:id="@+id/theme_amoled_label"
-                                style="@style/ThemeOptionLabel"
-                                android:text="@string/theme_amoled" />
-
-                            <ImageView
-                                android:id="@+id/theme_amoled_hint"
-                                style="@style/ThemeOptionHint"
-                                android:importantForAccessibility="no" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/theme_dark"
-                            style="@style/ThemeOption"
-                            android:layout_marginStart="4dp"
-                            android:text="@string/theme_dark" />
-
-                        <TextView
-                            android:id="@+id/theme_light"
-                            style="@style/ThemeOption"
-                            android:layout_marginStart="4dp"
-                            android:text="@string/theme_light" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="16dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="16dp">
-
-                    <TextView
-                        style="@style/SettingTitle"
-                        android:text="@string/backup" />
-
-                    <TextView
-                        style="@style/SettingSummary"
-                        android:text="@string/backup_summary" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/backup_settings"
-                            style="@style/SettingAction"
-                            android:text="@string/backup_action" />
-
-                        <TextView
-                            android:id="@+id/restore_settings"
-                            style="@style/SettingAction"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/restore_action" />
-
-                        <TextView
-                            android:id="@+id/reset_settings"
-                            style="@style/SettingAction"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/reset_action" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/SectionCard"
-                android:layout_marginBottom="8dp">
-
-                <LinearLayout
-                    android:id="@+id/header_developer"
+                    android:id="@+id/header_app_settings"
                     style="@style/CardHeader"
                     android:background="?android:attr/selectableItemBackground"
                     android:clickable="true"
@@ -779,48 +732,118 @@
                         style="@style/SectionLabel"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="@string/developer" />
+                        android:text="@string/app_settings" />
 
                     <ImageView
-                        android:id="@+id/chevron_developer"
+                        android:id="@+id/chevron_app_settings"
                         style="@style/SectionChevron"
                         android:importantForAccessibility="no" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/content_developer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="16dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="12dp">
-
-                    <TextView
-                        style="@style/SettingTitle"
-                        android:text="@string/enable_logging" />
-
-                    <TextView
-                        style="@style/SettingSummary"
-                        android:text="@string/enable_logging_summary" />
+                    android:id="@+id/content_app_settings"
+                    style="@style/SettingsGroup">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="16dp">
 
                         <TextView
-                            android:id="@+id/logging_off"
-                            style="@style/SettingAction"
-                            android:text="@string/off" />
+                            style="@style/SettingTitle"
+                            android:text="@string/theme" />
 
                         <TextView
-                            android:id="@+id/logging_on"
-                            style="@style/SettingAction"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/on" />
+                            android:id="@+id/tv_theme_summary"
+                            style="@style/SettingSummary"
+                            android:text="@string/theme_summary_auto" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/theme_auto"
+                                style="@style/ThemeOption"
+                                android:text="@string/color_auto" />
+
+                            <LinearLayout
+                                android:id="@+id/theme_amoled"
+                                style="@style/ThemeOptionGroup"
+                                tools:ignore="UseCompoundDrawables"
+                                android:layout_marginStart="4dp">
+
+                                <TextView
+                                    android:id="@+id/theme_amoled_label"
+                                    style="@style/ThemeOptionLabel"
+                                    android:text="@string/theme_amoled" />
+
+                                <ImageView
+                                    android:id="@+id/theme_amoled_hint"
+                                    style="@style/ThemeOptionHint"
+                                    android:importantForAccessibility="no" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/theme_dark"
+                                style="@style/ThemeOption"
+                                android:layout_marginStart="4dp"
+                                android:text="@string/theme_dark" />
+
+                            <TextView
+                                android:id="@+id/theme_light"
+                                style="@style/ThemeOption"
+                                android:layout_marginStart="4dp"
+                                android:text="@string/theme_light" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="16dp">
+
+                        <TextView
+                            style="@style/SettingTitle"
+                            android:text="@string/backup" />
+
+                        <TextView
+                            style="@style/SettingSummary"
+                            android:text="@string/backup_summary" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/backup_settings"
+                                style="@style/SettingAction"
+                                android:text="@string/backup_action" />
+
+                            <TextView
+                                android:id="@+id/restore_settings"
+                                style="@style/SettingAction"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/restore_action" />
+
+                            <TextView
+                                android:id="@+id/reset_settings"
+                                style="@style/SettingAction"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/reset_action" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -863,6 +886,7 @@
             android:backgroundTint="@color/start_button_background"
             android:clipToOutline="true"
             android:foreground="?android:attr/selectableItemBackground"
+            android:stateListAnimator="@null"
             android:text="@string/start_overlay"
             android:textAllCaps="false"
             android:textColor="@color/start_button_text"

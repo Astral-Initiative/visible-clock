@@ -3,8 +3,6 @@ package ai.zianrust.visibleclock
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,13 +14,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.Settings
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.method.LinkMovementMethod
-import android.text.style.ClickableSpan
 import android.transition.AutoTransition
 import android.transition.TransitionManager
-import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
@@ -78,16 +71,6 @@ class MainActivity : Activity() {
         bindActionPair(R.id.move_off, R.id.move_on, moveMode) { enabled ->
             prefs.setBoolean(OverlayService.KEY_MOVE_MODE, enabled)
             OverlayController.setMoveModeEnabled(enabled)
-        }
-
-        bindActionPair(
-            R.id.logging_off,
-            R.id.logging_on,
-            prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT),
-        ) { enabled ->
-            prefs.setBoolean(Prefs.KEY_LOGGING, enabled)
-            VisibleClockLog.configure(enabled)
-            Toast.makeText(this, if (enabled) R.string.logging_enabled else R.string.logging_disabled, Toast.LENGTH_SHORT).show()
         }
 
         overlayTextColor = prefs.getOverlayTextColor()
@@ -153,20 +136,36 @@ class MainActivity : Activity() {
         }
 
         bindCollapsibleSection(
-            R.id.header_about,
-            R.id.content_about,
-            R.id.chevron_about,
-            Prefs.KEY_ABOUT_EXPANDED,
+            R.id.header_overlay,
+            R.id.content_overlay,
+            R.id.chevron_overlay,
+            Prefs.KEY_OVERLAY_EXPANDED,
+            expandedByDefault = true,
+        )
+        bindCollapsibleSection(
+            R.id.header_appearance,
+            R.id.content_appearance,
+            R.id.chevron_appearance,
+            Prefs.KEY_APPEARANCE_EXPANDED,
+            expandedByDefault = true,
+        )
+        bindCollapsibleSection(
+            R.id.header_lines,
+            R.id.content_lines,
+            R.id.chevron_lines,
+            Prefs.KEY_LINES_EXPANDED,
             expandedByDefault = false,
         )
         bindCollapsibleSection(
-            R.id.header_developer,
-            R.id.content_developer,
-            R.id.chevron_developer,
-            Prefs.KEY_DEVELOPER_EXPANDED,
-            expandedByDefault = BuildConfig.DEV_BUILD,
+            R.id.header_app_settings,
+            R.id.content_app_settings,
+            R.id.chevron_app_settings,
+            Prefs.KEY_APP_SETTINGS_EXPANDED,
+            expandedByDefault = true,
         )
-        bindSourceCodeLink()
+        findViewById<View>(R.id.open_info).setOnClickListener {
+            startActivity(Intent(this, InfoActivity::class.java))
+        }
         bindThemeOptions()
         findViewById<TextView>(R.id.backup_settings).setOnClickListener { requestBackup() }
         findViewById<TextView>(R.id.restore_settings).setOnClickListener { requestRestore() }
@@ -191,18 +190,7 @@ class MainActivity : Activity() {
         styleAction(findViewById(onId), selected = enabled)
     }
 
-    private fun styleAction(view: TextView, selected: Boolean) {
-        if (!selected) {
-            view.setBackgroundResource(R.drawable.bg_theme_option)
-            view.setTextColor(themeColor(android.R.attr.textColorSecondary))
-            return
-        }
-        view.background = GradientDrawable().apply {
-            cornerRadius = 20 * resources.displayMetrics.density
-            setColor(themeColor(android.R.attr.colorAccent))
-        }
-        view.setTextColor(themeColor(android.R.attr.textColorPrimaryInverse))
-    }
+    private fun styleAction(view: TextView, selected: Boolean) = view.styleActionPill(selected)
 
     private fun bindColorOptions() {
         val accent = themeColor(android.R.attr.colorAccent)
@@ -655,64 +643,13 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun themeResId(mode: String): Int = when (mode) {
-        THEME_LIGHT -> R.style.Theme_VisibleClock_Light
-        THEME_DARK -> R.style.Theme_VisibleClock_Dark
-        THEME_AMOLED -> R.style.Theme_VisibleClock_Amoled
-        THEME_AMOLED_AUTO -> if (isSystemDark()) {
-            R.style.Theme_VisibleClock_Amoled
-        } else {
-            R.style.Theme_VisibleClock
-        }
-        else -> R.style.Theme_VisibleClock
-    }
+    private fun themeResId(mode: String): Int = AppTheme.resolve(mode, isSystemDark())
 
     private fun isSystemDark(): Boolean =
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
-    private fun themeColor(attrRes: Int): Int {
-        val value = TypedValue()
-        theme.resolveAttribute(attrRes, value, true)
-        return if (value.resourceId != 0) getColor(value.resourceId) else value.data
-    }
-
-    private fun bindSourceCodeLink() {
-        val source = findViewById<TextView>(R.id.about_source)
-        val label = getString(R.string.source_code)
-        val text = SpannableString(getString(R.string.source_code_link, label))
-        text.setSpan(
-            object : ClickableSpan() {
-                override fun onClick(widget: View) = showSourceDialog()
-            },
-            0,
-            label.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        source.text = text
-        source.movementMethod = LinkMovementMethod.getInstance()
-    }
-
-    private fun showSourceDialog() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.source_code)
-            .setMessage(REPO_URL)
-            .setNegativeButton(R.string.cancel, null)
-            .setNeutralButton(R.string.copy_url) { _, _ ->
-                getSystemService(ClipboardManager::class.java)
-                    .setPrimaryClip(ClipData.newPlainText(getString(R.string.repository_url), REPO_URL))
-                Toast.makeText(this, R.string.url_copied, Toast.LENGTH_SHORT).show()
-            }
-            .setPositiveButton(R.string.open_in_browser) { _, _ ->
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
-                } catch (t: Throwable) {
-                    VisibleClockLog.e("Could not open the repository URL", t)
-                    Toast.makeText(this, R.string.no_browser_available, Toast.LENGTH_LONG).show()
-                }
-            }
-            .show()
-    }
+    private fun themeColor(attrRes: Int): Int = resolveThemeColor(attrRes)
 
     private fun updateRunningState(running: Boolean) {
         startButton.isActivated = running
@@ -934,12 +871,11 @@ class MainActivity : Activity() {
         private const val REQUEST_BACKUP = 2
         private const val REQUEST_RESTORE = 3
         private const val KEY_SCROLL_Y = "settingsScrollY"
-        private const val REPO_URL = "https://github.com/zianrust/visible-clock"
 
-        private const val THEME_AUTO = "auto"
-        private const val THEME_AMOLED = "amoled"
-        private const val THEME_AMOLED_AUTO = "amoled_auto"
-        private const val THEME_DARK = "dark"
-        private const val THEME_LIGHT = "light"
+        private const val THEME_AUTO = AppTheme.AUTO
+        private const val THEME_AMOLED = AppTheme.AMOLED
+        private const val THEME_AMOLED_AUTO = AppTheme.AMOLED_AUTO
+        private const val THEME_DARK = AppTheme.DARK
+        private const val THEME_LIGHT = AppTheme.LIGHT
     }
 }

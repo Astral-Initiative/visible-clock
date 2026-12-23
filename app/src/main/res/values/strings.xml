@@ -46,6 +46,13 @@
     <string name="color_white">White</string>
     <string name="color_black_white">Black/White</string>
     <string name="color_custom">Custom</string>
+    <string name="separate_line_colors">Separate line colors</string>
+    <string name="separate_line_colors_summary">Give the time, weekday and date their own color</string>
+    <string name="separate_colors_summary">Each line has its own color</string>
+    <string name="line_color_time">Time</string>
+    <string name="line_color_weekday">Weekday</string>
+    <string name="line_color_date">Date</string>
+    <string name="recent_color_format">Recent color #%1$06X</string>
     <string name="restore_after_secure_apps">Restore after secure apps</string>
     <string name="restore_after_secure_apps_summary">Bring the overlay back when an app hides it</string>
     <string name="start_after_reboot">Start after reboot</string>
@@ -107,8 +114,7 @@
 
     <!-- Dialogs -->
     <string name="custom_text_color">Custom text color</string>
-    <string name="custom_text_color_message">Enter a hex color such as #D60000.</string>
-    <string name="invalid_hex_color">Use a hex color like #D60000</string>
+    <string name="custom_text_color_message">Pick a color from the spectrum.</string>
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>
     <string name="copy_url">Copy URL</string>
@@ -123,7 +129,6 @@
 
     <!-- Not translated: symbols and machine-readable formats -->
     <string name="text_color_preview" translatable="false">#000000</string>
-    <string name="hex_color_hint" translatable="false">#RRGGBB</string>
     <string name="hex_color_format" translatable="false">#%06X</string>
     <string name="backup_file_name" translatable="false">visible-clock-settings.json</string>
 

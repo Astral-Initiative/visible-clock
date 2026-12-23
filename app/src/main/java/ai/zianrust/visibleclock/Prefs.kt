@@ -110,6 +110,24 @@ class Prefs(context: Context) {
         sp.edit().putInt(KEY_TEXT_COLOR_CUSTOM, color).apply()
     }
 
+    /** The last few applied colors, newest first, for the picker's shortcuts. */
+    fun getRecentTextColors(): List<Int> =
+        ColorHistory.parse(sp.getString(KEY_RECENT_TEXT_COLORS, null))
+
+    fun addRecentTextColor(color: Int) {
+        val updated = ColorHistory.add(getRecentTextColors(), color)
+        sp.edit().putString(KEY_RECENT_TEXT_COLORS, ColorHistory.format(updated)).apply()
+    }
+
+    /** Whether the time, weekday and date use their own colors instead of one shared color. */
+    fun areLineColorsSeparate(): Boolean = sp.getBoolean(KEY_LINE_COLORS_SEPARATE, false)
+
+    fun setLineColorsSeparate(separate: Boolean) {
+        sp.edit().putBoolean(KEY_LINE_COLORS_SEPARATE, separate).apply()
+    }
+
+    fun contains(key: String): Boolean = sp.contains(key)
+
     companion object {
         const val PREFS_NAME = "visibleclock"
         const val KEY_LOGGING = "loggingEnabled"
@@ -123,6 +141,11 @@ class Prefs(context: Context) {
         const val KEY_TEXT_COLOR = "overlayTextColor"
         const val KEY_TEXT_COLOR_CUSTOM = "overlayTextColorCustom"
         const val KEY_TEXT_COLOR_AUTO = "overlayTextColorAuto"
+        const val KEY_RECENT_TEXT_COLORS = "recentTextColors"
+        const val KEY_LINE_COLORS_SEPARATE = "separateLineColors"
+        const val KEY_TEXT_COLOR_TIME = "overlayTextColorTime"
+        const val KEY_TEXT_COLOR_WEEKDAY = "overlayTextColorWeekday"
+        const val KEY_TEXT_COLOR_DATE = "overlayTextColorDate"
         const val KEY_CLOCK_SCALE = "clockScale"
         const val KEY_CLOCK_ALIGN = "clockAlign"
         const val KEY_EDGE_SNAP = "edgeSnap"

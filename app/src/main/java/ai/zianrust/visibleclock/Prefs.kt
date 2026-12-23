@@ -128,6 +128,25 @@ class Prefs(context: Context) {
 
     fun contains(key: String): Boolean = sp.contains(key)
 
+    /** Top-to-bottom order of the clock lines. */
+    fun getLineOrder(): List<String> = LineOrder.parse(sp.getString(KEY_LINE_ORDER, null))
+
+    fun setLineOrder(order: List<String>) {
+        sp.edit().putString(KEY_LINE_ORDER, LineOrder.format(order)).apply()
+    }
+
+    fun areLineSizesSeparate(): Boolean = sp.getBoolean(KEY_LINE_SIZES_SEPARATE, false)
+
+    fun setLineSizesSeparate(separate: Boolean) {
+        sp.edit().putBoolean(KEY_LINE_SIZES_SEPARATE, separate).apply()
+    }
+
+    fun getLineSize(key: String): Float = sp.getFloat(key, 1f)
+
+    fun setLineSize(key: String, scale: Float) {
+        sp.edit().putFloat(key, scale).apply()
+    }
+
     companion object {
         const val PREFS_NAME = "visibleclock"
         const val KEY_LOGGING = "loggingEnabled"
@@ -146,6 +165,11 @@ class Prefs(context: Context) {
         const val KEY_TEXT_COLOR_TIME = "overlayTextColorTime"
         const val KEY_TEXT_COLOR_WEEKDAY = "overlayTextColorWeekday"
         const val KEY_TEXT_COLOR_DATE = "overlayTextColorDate"
+        const val KEY_LINE_ORDER = "lineOrder"
+        const val KEY_LINE_SIZES_SEPARATE = "separateLineSizes"
+        const val KEY_LINE_SIZE_TIME = "lineSizeTime"
+        const val KEY_LINE_SIZE_WEEKDAY = "lineSizeWeekday"
+        const val KEY_LINE_SIZE_DATE = "lineSizeDate"
         const val KEY_CLOCK_SCALE = "clockScale"
         const val KEY_CLOCK_ALIGN = "clockAlign"
         const val KEY_EDGE_SNAP = "edgeSnap"

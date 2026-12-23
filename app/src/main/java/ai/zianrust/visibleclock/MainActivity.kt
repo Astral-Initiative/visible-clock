@@ -95,6 +95,7 @@ class MainActivity : Activity() {
         autoTextColor = prefs.isOverlayTextColorAuto()
         bindColorOptions()
         bindClockFormatOptions()
+        bindLineOrderOptions()
         bindActionPair(
             R.id.meridiem_off,
             R.id.meridiem_on,
@@ -134,6 +135,7 @@ class MainActivity : Activity() {
         bindAlignment()
 
         bindClockSizeControl(sizeSeek)
+        bindLineSizeControls()
 
         start.setOnClickListener { onStartClicked() }
         stop.setOnClickListener {
@@ -798,6 +800,80 @@ class MainActivity : Activity() {
 
         render(seek.progress, commit = false)
 
+        seek.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (fromUser) render(progress, commit = false)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(seekBar: SeekBar) =
+                    render(seekBar.progress, commit = true)
+            },
+        )
+    }
+
+    private fun bindLineOrderOptions() {
+        val ids = listOf(R.id.line_order_top, R.id.line_order_middle, R.id.line_order_bottom)
+        var order = prefs.getLineOrder()
+
+        fun render() {
+            ids.forEachIndexed { index, id ->
+                val pill = findViewById<TextView>(id)
+                pill.text = when (order[index]) {
+                    LineOrder.TIME -> getString(R.string.line_color_time)
+                    LineOrder.WEEKDAY -> getString(R.string.line_color_weekday)
+                    else -> getString(R.string.line_color_date)
+                }
+                pill.setOnClickListener {
+                    order = LineOrder.cycle(order, index)
+                    prefs.setLineOrder(order)
+                    OverlayController.service?.setLineOrder(order)
+                    render()
+                }
+            }
+        }
+
+        render()
+    }
+
+    private fun bindLineSizeControls() {
+        val separate = prefs.areLineSizesSeparate()
+        renderActionPair(R.id.line_sizes_off, R.id.line_sizes_on, separate)
+        findViewById<View>(R.id.line_size_options).visibility = if (separate) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.line_sizes_off).setOnClickListener { setLineSizesSeparate(false) }
+        findViewById<TextView>(R.id.line_sizes_on).setOnClickListener { setLineSizesSeparate(true) }
+        if (!separate) return
+        bindLineSizeSlider(R.id.line_size_time_seek, R.id.tv_line_size_time, Prefs.KEY_LINE_SIZE_TIME, 0, R.string.line_color_time)
+        bindLineSizeSlider(R.id.line_size_weekday_seek, R.id.tv_line_size_weekday, Prefs.KEY_LINE_SIZE_WEEKDAY, 1, R.string.line_color_weekday)
+        bindLineSizeSlider(R.id.line_size_date_seek, R.id.tv_line_size_date, Prefs.KEY_LINE_SIZE_DATE, 2, R.string.line_color_date)
+    }
+
+    private fun setLineSizesSeparate(separate: Boolean) {
+        prefs.setLineSizesSeparate(separate)
+        OverlayController.service?.setLineSizesSeparate(separate)
+        bindLineSizeControls()
+    }
+
+    private fun bindLineSizeSlider(seekId: Int, labelId: Int, key: String, index: Int, nameRes: Int) {
+        val seek = findViewById<SeekBar>(seekId)
+        seek.min = 0
+        seek.max = ((OverlayService.MAX_SCALE - OverlayService.MIN_SCALE) * 100).roundToInt()
+        seek.progress = ((prefs.getLineSize(key) - OverlayService.MIN_SCALE) * 100)
+            .roundToInt()
+            .coerceIn(0, seek.max)
+
+        fun render(progress: Int, commit: Boolean) {
+            val scale = (OverlayService.MIN_SCALE + progress / 100f)
+                .coerceIn(OverlayService.MIN_SCALE, OverlayService.MAX_SCALE)
+            findViewById<TextView>(labelId).text =
+                getString(R.string.line_size_format, getString(nameRes), scale)
+            if (commit) prefs.setLineSize(key, scale)
+            OverlayController.service?.setLineSize(index, scale)
+        }
+
+        render(seek.progress, commit = false)
         seek.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {

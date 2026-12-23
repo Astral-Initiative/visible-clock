@@ -16,7 +16,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.Settings
-import android.text.InputType
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
@@ -26,8 +25,6 @@ import android.transition.TransitionManager
 import android.util.TypedValue
 import android.view.View
 import android.widget.Button
-import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -419,43 +416,35 @@ class MainActivity : Activity() {
     }
 
     private fun showCustomColorDialog() {
-        val input = EditText(this).apply {
-            hint = getString(R.string.hex_color_hint)
-            setText(getString(R.string.hex_color_format).format(customTextColor and 0xFFFFFF))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            setSelectAllOnFocus(true)
+        val content = layoutInflater.inflate(R.layout.dialog_color_picker, null)
+        val picker = content.findViewById<ColorPickerView>(R.id.color_picker)
+        val preview = content.findViewById<View>(R.id.color_preview)
+        val hexLabel = content.findViewById<TextView>(R.id.color_hex)
+
+        fun render(color: Int) {
+            preview.background = GradientDrawable().apply {
+                cornerRadius = dp(10).toFloat()
+                setColor(color)
+            }
+            hexLabel.text = getString(R.string.hex_color_format).format(color and 0xFFFFFF)
         }
-        val container = FrameLayout(this).apply {
-            setPadding(dp(24), dp(8), dp(24), 0)
-            addView(input)
-        }
-        val dialog = AlertDialog.Builder(this)
+
+        picker.color = customTextColor
+        picker.onColorChanged = ::render
+        render(customTextColor)
+
+        AlertDialog.Builder(this)
             .setTitle(R.string.custom_text_color)
             .setMessage(R.string.custom_text_color_message)
-            .setView(container)
+            .setView(content)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.apply, null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val color = parseHexColor(input.text.toString())
-                if (color == null) {
-                    input.error = getString(R.string.invalid_hex_color)
-                } else {
-                    customTextColor = color
-                    prefs.setCustomTextColor(color)
-                    applyOverlayTextColor(auto = false, color = color)
-                    dialog.dismiss()
-                }
+            .setPositiveButton(R.string.apply) { _, _ ->
+                val color = picker.color
+                customTextColor = color
+                prefs.setCustomTextColor(color)
+                applyOverlayTextColor(auto = false, color = color)
             }
-        }
-        dialog.show()
-    }
-
-    private fun parseHexColor(raw: String): Int? {
-        val hex = raw.trim().removePrefix("#")
-        if (!hex.matches(Regex("[0-9a-fA-F]{6}"))) return null
-        return hex.toLong(16).toInt() or 0xFF000000.toInt()
+            .show()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

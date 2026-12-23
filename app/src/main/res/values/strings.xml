@@ -107,8 +107,7 @@
 
     <!-- Dialogs -->
     <string name="custom_text_color">Custom text color</string>
-    <string name="custom_text_color_message">Enter a hex color such as #D60000.</string>
-    <string name="invalid_hex_color">Use a hex color like #D60000</string>
+    <string name="custom_text_color_message">Pick a color from the spectrum.</string>
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>
     <string name="copy_url">Copy URL</string>
@@ -123,7 +122,6 @@
 
     <!-- Not translated: symbols and machine-readable formats -->
     <string name="text_color_preview" translatable="false">#000000</string>
-    <string name="hex_color_hint" translatable="false">#RRGGBB</string>
     <string name="hex_color_format" translatable="false">#%06X</string>
     <string name="backup_file_name" translatable="false">visible-clock-settings.json</string>
 

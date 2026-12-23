@@ -1,6 +1,9 @@
 package ai.zianrust.visibleclock
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -51,8 +54,12 @@ class InfoActivity : Activity() {
             ),
         ).joinToString("\n")
 
-        findViewById<TextView>(R.id.info_source).setOnClickListener { openUrl(REPO_URL) }
-        findViewById<TextView>(R.id.info_license).setOnClickListener { openUrl(LICENSE_URL) }
+        findViewById<TextView>(R.id.info_source).setOnClickListener {
+            confirmOpenUrl(R.string.source_code, REPO_URL)
+        }
+        findViewById<TextView>(R.id.info_license).setOnClickListener {
+            confirmOpenUrl(R.string.license, LICENSE_URL)
+        }
 
         bindLicenseSection()
         bindLogging()
@@ -107,12 +114,25 @@ class InfoActivity : Activity() {
         render(prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT))
     }
 
-    private fun openUrl(url: String) {
-        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            .onFailure {
-                Toast.makeText(this, getString(R.string.could_not_open_link, url), Toast.LENGTH_SHORT)
-                    .show()
+    /** Never opens a link straight away: a stray tap should not leave the app. */
+    private fun confirmOpenUrl(titleRes: Int, url: String) {
+        AlertDialog.Builder(this)
+            .setTitle(titleRes)
+            .setMessage(url)
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.copy_url) { _, _ ->
+                getSystemService(ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText(url, url))
+                Toast.makeText(this, R.string.url_copied, Toast.LENGTH_SHORT).show()
             }
+            .setPositiveButton(R.string.open_in_browser) { _, _ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    .onFailure {
+                        Toast.makeText(this, R.string.no_browser_available, Toast.LENGTH_LONG)
+                            .show()
+                    }
+            }
+            .show()
     }
 
     private companion object {

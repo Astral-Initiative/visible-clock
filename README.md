@@ -17,11 +17,12 @@
 
 
 Visible Clock is a small, offline Android app that draws a clock overlay on top of
-other apps. It shows exactly three lines: the time (`15:49` in 24-hour mode, or
-`3:49 PM` in 12-hour mode - Auto follows the system setting), the uppercase weekday
-abbreviation (`MON`), and the date (`6 Apr 26`). The time is rendered in the system
-font and is larger than the weekday and date. The text color is configurable (Auto
-follows the system light/dark mode, or pick Black, White or a custom hex color) on a
+other apps. It shows the time (`15:49` in 24-hour mode, or `3:49 PM` in 12-hour
+mode - Auto follows the system setting), the uppercase weekday abbreviation
+(`MON`) and the date (`6 Apr 26`), each on its own line by default. The lines can
+be reordered, hidden, resized and colored individually, or the weekday and date
+can share one line (`MON 6` or `MON 6 APR`). The text color is configurable (Auto
+follows the system light/dark mode, or pick any color from a spectrum) on a
 transparent background.
 
 ## Requirements
@@ -60,11 +61,20 @@ access and declares no `INTERNET` permission.
 ### Starting and stopping
 
 Open the app and press **Start overlay**. Press **Stop** in the app to remove it. The
-overlay is placed at the top right in portrait, and its last position is remembered
-and restored the next time you start it. If the system temporarily hides the overlay
-for a secure app (for example a banking app), it can be automatically re-added when
-you leave that app. This is controlled by the **Restore after secure apps** setting
-(On by default).
+overlay starts on the right edge, vertically centered (in portrait), and its last
+position is remembered and restored the next time you start it. If the system
+temporarily hides the overlay for a secure app (for example a banking app), it can
+be automatically re-added when you leave that app. This is controlled by the
+**Restore after secure apps** setting (On by default).
+
+### About screen
+
+The **i** button in the header opens the About screen. It shows the app icon, the
+author, a link to the source code, the version name and version code, the package
+name, the Unlicense (with its full text), the libraries and tooling used (the app
+contains no third-party libraries), every permission the app requests with a short
+explanation of its purpose, and the logging toggle. Links ask for confirmation
+before opening.
 
 ### Auto-start after reboot
 
@@ -116,10 +126,22 @@ Clock → Special app access → Display over other apps*.
 
 ### Appearance
 
-Under **Overlay settings → Appearance**:
+The **Overlay**, **Appearance** and **App settings** cards can be collapsed, and
+each remembers its state. Appearance is split into **Look** and **Clock** groups.
+The per-line options live in a collapsible **Lines** group.
+
+Under **Appearance → Look**:
 
 - **Text color:** Auto (follows the light/dark system theme), Black/White (one pill
-  that swaps between them), or Custom (a hex color such as `#D60000`).
+  that swaps between them), or Custom - a spectrum picker (saturation/value square
+  and hue bar) that also offers the last four used colors.
+- **Lines:** separate colors for the time, weekday and date; the top-to-bottom line
+  order (tap a pill to cycle it); which lines are visible; a day/date line choice
+  (separate lines, `WED 23` or `WED 23 DEC`); and per-line size sliders that
+  multiply with the clock size.
+
+Under **Appearance → Clock**:
+
 - **Clock format:** Auto (follows the system 12/24-hour setting), 12 (with AM/PM),
   or 24.
 - **AM/PM marker:** show or hide the marker in 12-hour mode; it is drawn smaller
@@ -142,10 +164,10 @@ in Android's own cloud backup and device transfer.
 
 ### Logging
 
-The app has an **Enable logging** setting (On/Off). It is enabled by default
-when the build's `versionName` ends with `-dev` (for example `0.1.0-dev`) and is off
-by default for stable releases. The setting is remembered between launches. Logs use
-the `VisibleClock` tag and can be read with:
+The app has an **Enable logging** setting (On/Off) on the About screen. It is
+enabled by default when the build's `versionName` ends with `-dev` (for example
+`0.1.0-dev`) and is off by default for stable releases. The setting is remembered
+between launches. Logs use the `VisibleClock` tag and can be read with:
 
 ```
 adb logcat -s VisibleClock

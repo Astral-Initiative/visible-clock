@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.1-dev] - 2026-12-24
 
 ### Added
 
+- An info screen (the i button) with the app icon, author, source code, version and version code, package name, license, libraries and tooling, permissions and logging.
 - The color picker remembers the last four used colors as quick shortcuts.
 - Separate colors for the time, weekday and date lines.
 - The order of the time, weekday and date lines can be changed.
@@ -19,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The custom text color is now picked from a color spectrum instead of a hex field.
+- The settings screen is decluttered: sections are collapsible and remember their state, per-line options are grouped under Lines, and Appearance is split into Look and Clock.
+- Group titles are larger, and the license name is visible without expanding its card.
+- Links on the info screen ask for confirmation before opening instead of leaving the app on a single tap.
 
 ## [0.4.0-dev] - 2026-12-22
 

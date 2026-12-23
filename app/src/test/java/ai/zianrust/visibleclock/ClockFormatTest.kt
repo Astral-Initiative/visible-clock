@@ -50,4 +50,16 @@ class ClockFormatTest {
         val now = Instant.parse("2026-04-06T00:00:00Z")
         assertEquals("6 Apr 26", ClockFormat.dateLine(now, utc))
     }
+
+    @Test
+    fun dayAndDateCombinesWeekdayAndDayOfMonth() {
+        val now = Instant.parse("2026-04-06T12:00:00Z")
+        assertEquals("MON 6", ClockFormat.dayAndDate(now, utc))
+    }
+
+    @Test
+    fun dayDateMonthAddsTheUppercaseMonth() {
+        val now = Instant.parse("2026-04-06T12:00:00Z")
+        assertEquals("MON 6 APR", ClockFormat.dayDateMonth(now, utc))
+    }
 }

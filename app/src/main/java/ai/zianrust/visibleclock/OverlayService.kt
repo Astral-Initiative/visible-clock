@@ -87,6 +87,7 @@ class OverlayService : Service() {
     private var separateLineSizes = false
     private val lineSizeScales = floatArrayOf(1f, 1f, 1f)
     private val lineVisible = booleanArrayOf(true, true, true)
+    private var secondLineMode = SECOND_LINE_SEPARATE
     private var snapAnimator: ValueAnimator? = null
 
     private var windowParams: WindowManager.LayoutParams? = null
@@ -443,6 +444,14 @@ class OverlayService : Service() {
         refitClock()
     }
 
+    /** "separate", "dayDate" ("MON 6") or "dayDateMonth" ("MON 6 APR") for the second line. */
+    fun setSecondLineMode(mode: String) {
+        secondLineMode = mode
+        updateClockViews()
+        applyLineVisibility()
+        refitClock()
+    }
+
     /** Per-line size multiplier (0 = time, 1 = weekday, 2 = date). */
     fun setLineSize(index: Int, scale: Float) {
         if (index !in lineSizeScales.indices) return
@@ -471,6 +480,7 @@ class OverlayService : Service() {
         lineVisible[0] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_TIME, true)
         lineVisible[1] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_WEEKDAY, true)
         lineVisible[2] = prefs.getBoolean(Prefs.KEY_LINE_VISIBLE_DATE, true)
+        secondLineMode = prefs.getString(Prefs.KEY_SECOND_LINE, SECOND_LINE_SEPARATE)
     }
 
     /** Re-reads persisted settings, for example after restoring a backup. */
@@ -545,7 +555,11 @@ class OverlayService : Service() {
     private fun updateClockViews() {
         val now = Instant.now()
         timeView?.text = timeText(now)
-        weekdayView?.text = ClockFormat.weekdayAbbr(now)
+        weekdayView?.text = when (secondLineMode) {
+            SECOND_LINE_DAY_DATE -> ClockFormat.dayAndDate(now)
+            SECOND_LINE_DAY_DATE_MONTH -> ClockFormat.dayDateMonth(now)
+            else -> ClockFormat.weekdayAbbr(now)
+        }
         dateView?.text = ClockFormat.dateLine(now)
     }
 
@@ -679,7 +693,9 @@ class OverlayService : Service() {
         if (lineVisible.none { it }) lineVisible[0] = true
         timeView?.visibility = if (lineVisible[0]) View.VISIBLE else View.GONE
         weekdayView?.visibility = if (lineVisible[1]) View.VISIBLE else View.GONE
-        dateView?.visibility = if (lineVisible[2]) View.VISIBLE else View.GONE
+        // A combined second line already carries the date.
+        val dateOnItsOwnLine = secondLineMode == SECOND_LINE_SEPARATE && lineVisible[2]
+        dateView?.visibility = if (dateOnItsOwnLine) View.VISIBLE else View.GONE
     }
 
     private fun applyAlignment() {
@@ -824,6 +840,10 @@ class OverlayService : Service() {
         const val CLOCK_FORMAT_AUTO = "auto"
         const val CLOCK_FORMAT_12H = "12"
         const val CLOCK_FORMAT_24H = "24"
+
+        const val SECOND_LINE_SEPARATE = "separate"
+        const val SECOND_LINE_DAY_DATE = "dayDate"
+        const val SECOND_LINE_DAY_DATE_MONTH = "dayDateMonth"
 
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 2f

@@ -3,6 +3,9 @@
 
     <string name="app_name">Visible Clock</string>
     <string name="app_subtitle">A clock that stays on top of your apps.</string>
+    <string name="group_look">Look</string>
+    <string name="group_clock">Clock</string>
+    <string name="lines">Lines</string>
 
     <!-- Common options -->
     <string name="on">On</string>
@@ -10,11 +13,33 @@
 
     <!-- About -->
     <string name="about">About</string>
-    <string name="about_author">Made by zianrust.</string>
+    <string name="back">Back</string>
+    <string name="about_author">Made with AI by zianrust.</string>
     <string name="about_source">Source code is hosted on GitHub.</string>
-    <string name="about_license">Released into the public domain under the Unlicense.</string>
     <string name="source_code">Source code</string>
-    <string name="source_code_link">%1$s is hosted on GitHub.</string>
+    <string name="license">License</string>
+    <string name="license_unlicense">Unlicense</string>
+    <string name="copy_url">Copy URL</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="url_copied">URL copied</string>
+    <string name="no_browser_available">No browser available</string>
+    <string name="license_full">This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled binary, for any purpose, commercial or non-commercial, and by any means.\n\nIn jurisdictions that recognize copyright laws, the author or authors of this software dedicate any and all copyright interest in the software to the public domain. We make this dedication for the benefit of the public at large and to the detriment of our heirs and successors. We intend this dedication to be an overt act of relinquishment in perpetuity of all present and future rights to this software under copyright law.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nFor more information, please refer to &lt;https://unlicense.org&gt;</string>
+    <string name="app_info">App info</string>
+    <string name="version">Version</string>
+    <string name="version_format" translatable="false">%1$s (%2$d)</string>
+    <string name="package_name">Package</string>
+    <string name="libraries_and_tooling">Libraries &amp; tooling</string>
+    <string name="no_third_party_libraries">Visible Clock contains no third-party libraries.</string>
+    <string name="sdk_line_format" translatable="false">compileSdk %1$s \u00b7 minSdk %2$s \u00b7 targetSdk %3$s</string>
+    <string name="permissions">Permissions</string>
+    <string name="permission_overlay">Display over other apps</string>
+    <string name="permission_overlay_purpose">Draws the clock on top of other apps.</string>
+    <string name="permission_boot">Receive boot completed</string>
+    <string name="permission_boot_purpose">Restores the clock after a reboot if it was running.</string>
+    <string name="permission_foreground">Foreground service</string>
+    <string name="permission_foreground_purpose">Keeps the overlay running in the background.</string>
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_notifications_purpose">Shows the ongoing overlay notification.</string>
 
     <!-- Overlay settings -->
     <string name="overlay">Overlay</string>
@@ -60,6 +85,11 @@
     <string name="keep_one_line_visible">At least one line must stay visible</string>
     <string name="separate_line_sizes">Separate line sizes</string>
     <string name="separate_line_sizes_summary">Fine-tune each line on top of the clock size</string>
+    <string name="second_line">Day and date line</string>
+    <string name="second_line_summary">Show the weekday and date on one line</string>
+    <string name="second_line_separate">Separate</string>
+    <string name="second_line_day_date" translatable="false">WED 23</string>
+    <string name="second_line_day_date_month" translatable="false">WED 23 DEC</string>
     <string name="line_size_format" translatable="false">%1$s %2$.2f×</string>
     <string name="restore_after_secure_apps">Restore after secure apps</string>
     <string name="restore_after_secure_apps_summary">Bring the overlay back when an app hides it</string>
@@ -99,7 +129,6 @@
     <string name="restore_failed">Restore failed: %1$s</string>
 
     <!-- Developer -->
-    <string name="developer">Developer</string>
     <string name="enable_logging">Enable logging</string>
     <string name="enable_logging_summary">On by default in dev builds</string>
     <string name="logging_enabled">Logging enabled</string>
@@ -125,11 +154,6 @@
     <string name="custom_text_color_message">Pick a color from the spectrum.</string>
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>
-    <string name="copy_url">Copy URL</string>
-    <string name="open_in_browser">Open in browser</string>
-    <string name="url_copied">URL copied</string>
-    <string name="no_browser_available">No browser available</string>
-    <string name="repository_url">Repository URL</string>
     <string name="overlay_permission_needed">Overlay permission needed</string>
     <string name="overlay_permission_message">Visible Clock needs the \u201cDisplay over other apps\u201d permission to draw the clock on top of other apps. Open Settings to grant it, then press Start Overlay again.</string>
     <string name="open_settings">Open Settings</string>

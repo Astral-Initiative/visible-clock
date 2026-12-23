@@ -175,6 +175,7 @@ class Prefs(context: Context) {
         const val KEY_LINE_VISIBLE_TIME = "lineVisibleTime"
         const val KEY_LINE_VISIBLE_WEEKDAY = "lineVisibleWeekday"
         const val KEY_LINE_VISIBLE_DATE = "lineVisibleDate"
+        const val KEY_SECOND_LINE = "secondLine"
         const val KEY_CLOCK_SCALE = "clockScale"
         const val KEY_CLOCK_ALIGN = "clockAlign"
         const val KEY_EDGE_SNAP = "edgeSnap"

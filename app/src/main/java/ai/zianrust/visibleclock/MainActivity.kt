@@ -80,6 +80,7 @@ class MainActivity : Activity() {
         bindClockFormatOptions()
         bindLineOrderOptions()
         bindLineVisibilityOptions()
+        bindSecondLineOptions()
         bindActionPair(
             R.id.meridiem_off,
             R.id.meridiem_on,
@@ -802,6 +803,27 @@ class MainActivity : Activity() {
         }
 
         render()
+    }
+
+    private fun bindSecondLineOptions() {
+        val options = mapOf(
+            R.id.second_line_separate to OverlayService.SECOND_LINE_SEPARATE,
+            R.id.second_line_day_date to OverlayService.SECOND_LINE_DAY_DATE,
+            R.id.second_line_day_date_month to OverlayService.SECOND_LINE_DAY_DATE_MONTH,
+        )
+
+        fun render(selected: String) {
+            options.forEach { (id, mode) -> styleAction(findViewById(id), selected == mode) }
+        }
+
+        options.forEach { (id, mode) ->
+            findViewById<TextView>(id).setOnClickListener {
+                prefs.setString(Prefs.KEY_SECOND_LINE, mode)
+                OverlayController.service?.setSecondLineMode(mode)
+                render(mode)
+            }
+        }
+        render(prefs.getString(Prefs.KEY_SECOND_LINE, OverlayService.SECOND_LINE_SEPARATE))
     }
 
     private fun bindLineSizeControls() {

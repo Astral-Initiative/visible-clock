@@ -85,6 +85,11 @@
     <string name="keep_one_line_visible">At least one line must stay visible</string>
     <string name="separate_line_sizes">Separate line sizes</string>
     <string name="separate_line_sizes_summary">Fine-tune each line on top of the clock size</string>
+    <string name="second_line">Day and date line</string>
+    <string name="second_line_summary">Show the weekday and date on one line</string>
+    <string name="second_line_separate">Separate</string>
+    <string name="second_line_day_date" translatable="false">WED 23</string>
+    <string name="second_line_day_date_month" translatable="false">WED 23 DEC</string>
     <string name="line_size_format" translatable="false">%1$s %2$.2f×</string>
     <string name="restore_after_secure_apps">Restore after secure apps</string>
     <string name="restore_after_secure_apps_summary">Bring the overlay back when an app hides it</string>

@@ -72,6 +72,10 @@ class OverlayService : Service() {
 
     private var textColor: Int = Color.BLACK
     private var autoTextColor = false
+    private var separateLineColors = false
+    private var timeTextColor: Int = Color.BLACK
+    private var weekdayTextColor: Int = Color.BLACK
+    private var dateTextColor: Int = Color.BLACK
     private var autoRestore = true
     private var attachBlockedLogged = false
 
@@ -103,8 +107,7 @@ class OverlayService : Service() {
         VisibleClockLog.configure(prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT))
         VisibleClockLog.d("OverlayService onCreate")
         syncClockFromPrefs()
-        textColor = prefs.getOverlayTextColor()
-        autoTextColor = prefs.isOverlayTextColorAuto()
+        syncColorsFromPrefs()
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         OverlayController.moveMode = prefs.getBoolean(KEY_MOVE_MODE, false)
         OverlayController.service = this
@@ -431,8 +434,7 @@ class OverlayService : Service() {
 
     /** Re-reads persisted settings, for example after restoring a backup. */
     fun reloadSettings() {
-        textColor = prefs.getOverlayTextColor()
-        autoTextColor = prefs.isOverlayTextColorAuto()
+        syncColorsFromPrefs()
         autoRestore = prefs.getBoolean(Prefs.KEY_AUTO_RESTORE, true)
         syncClockFromPrefs()
         applyTextColor()
@@ -450,14 +452,29 @@ class OverlayService : Service() {
         if (enabled) ensureOverlayAttached()
     }
 
+    private fun syncColorsFromPrefs() {
+        textColor = prefs.getOverlayTextColor()
+        autoTextColor = prefs.isOverlayTextColorAuto()
+        separateLineColors = prefs.areLineColorsSeparate()
+        timeTextColor = prefs.getInt(Prefs.KEY_TEXT_COLOR_TIME, textColor)
+        weekdayTextColor = prefs.getInt(Prefs.KEY_TEXT_COLOR_WEEKDAY, textColor)
+        dateTextColor = prefs.getInt(Prefs.KEY_TEXT_COLOR_DATE, textColor)
+    }
+
     private fun effectiveTextColor(): Int =
         if (autoTextColor) (if (isNightMode()) Color.WHITE else Color.BLACK) else textColor
 
     private fun applyTextColor() {
-        val color = effectiveTextColor()
-        timeView?.setTextColor(color)
-        weekdayView?.setTextColor(color)
-        dateView?.setTextColor(color)
+        val base = effectiveTextColor()
+        timeView?.setTextColor(if (separateLineColors) timeTextColor else base)
+        weekdayView?.setTextColor(if (separateLineColors) weekdayTextColor else base)
+        dateView?.setTextColor(if (separateLineColors) dateTextColor else base)
+    }
+
+    /** Applies per-line color changes made in the settings screen. */
+    fun refreshLineColors() {
+        syncColorsFromPrefs()
+        applyTextColor()
     }
 
     fun setTextColor(auto: Boolean, color: Int) {

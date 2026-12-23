@@ -26,6 +26,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -230,6 +231,13 @@ class MainActivity : Activity() {
         custom.setBackgroundResource(R.drawable.bg_theme_option)
         custom.setTextColor(secondaryText)
 
+        val separate = prefs.areLineColorsSeparate()
+        findViewById<View>(R.id.color_modes_row).visibility = if (separate) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.line_color_options).visibility = if (separate) View.VISIBLE else View.GONE
+        renderActionPair(R.id.line_colors_off, R.id.line_colors_on, separate)
+        findViewById<TextView>(R.id.line_colors_off).setOnClickListener { setLineColorsSeparate(false) }
+        findViewById<TextView>(R.id.line_colors_on).setOnClickListener { setLineColorsSeparate(true) }
+
         val isBlackWhite = !autoTextColor &&
             (overlayTextColor == Color.BLACK || overlayTextColor == Color.WHITE)
         blackWhiteLabel.text = if (isBlackWhite) {
@@ -255,11 +263,56 @@ class MainActivity : Activity() {
             val next = if (!autoTextColor && overlayTextColor == Color.WHITE) Color.BLACK else Color.WHITE
             applyOverlayTextColor(auto = false, color = next)
         }
-        custom.setOnClickListener { showCustomColorDialog() }
+        custom.setOnClickListener { showCustomColorDialog(ColorTarget.ALL) }
 
-        findViewById<TextView>(R.id.tv_text_color_summary).text =
-            if (autoTextColor) getString(R.string.color_auto) else getString(R.string.hex_color_format).format(overlayTextColor and 0xFFFFFF)
+        findViewById<TextView>(R.id.tv_text_color_summary).text = if (separate) {
+            bindLineColorPill(R.id.line_color_time, ColorTarget.TIME)
+            bindLineColorPill(R.id.line_color_weekday, ColorTarget.WEEKDAY)
+            bindLineColorPill(R.id.line_color_date, ColorTarget.DATE)
+            getString(R.string.separate_colors_summary)
+        } else if (autoTextColor) {
+            getString(R.string.color_auto)
+        } else {
+            getString(R.string.hex_color_format).format(overlayTextColor and 0xFFFFFF)
+        }
     }
+
+    private fun bindLineColorPill(id: Int, target: ColorTarget) {
+        val pill = findViewById<TextView>(id)
+        val color = prefs.getInt(lineColorKey(target), customTextColor)
+        pill.background = GradientDrawable().apply {
+            cornerRadius = 20 * resources.displayMetrics.density
+            setColor(color)
+            setStroke((2 * resources.displayMetrics.density).toInt(), themeColor(android.R.attr.colorAccent))
+        }
+        pill.setTextColor(if (Color.luminance(color) > 0.5f) Color.BLACK else Color.WHITE)
+        pill.setOnClickListener { showCustomColorDialog(target) }
+    }
+
+    private fun setLineColorsSeparate(separate: Boolean) {
+        prefs.setLineColorsSeparate(separate)
+        if (separate) {
+            // Seed each line from what is on screen now, but keep earlier choices.
+            val seed = if (autoTextColor) {
+                if (isNightMode()) Color.WHITE else Color.BLACK
+            } else {
+                overlayTextColor
+            }
+            listOf(
+                Prefs.KEY_TEXT_COLOR_TIME,
+                Prefs.KEY_TEXT_COLOR_WEEKDAY,
+                Prefs.KEY_TEXT_COLOR_DATE,
+            ).forEach { key ->
+                if (!prefs.contains(key)) prefs.setInt(key, seed)
+            }
+        }
+        OverlayController.service?.refreshLineColors()
+        bindColorOptions()
+    }
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
 
     private fun bindClockFormatOptions() {
         val options = mapOf(
@@ -415,11 +468,21 @@ class MainActivity : Activity() {
         bindColorOptions()
     }
 
-    private fun showCustomColorDialog() {
+    private enum class ColorTarget { ALL, TIME, WEEKDAY, DATE }
+
+    private fun lineColorKey(target: ColorTarget): String = when (target) {
+        ColorTarget.ALL -> Prefs.KEY_TEXT_COLOR_CUSTOM
+        ColorTarget.TIME -> Prefs.KEY_TEXT_COLOR_TIME
+        ColorTarget.WEEKDAY -> Prefs.KEY_TEXT_COLOR_WEEKDAY
+        ColorTarget.DATE -> Prefs.KEY_TEXT_COLOR_DATE
+    }
+
+    private fun showCustomColorDialog(target: ColorTarget) {
         val content = layoutInflater.inflate(R.layout.dialog_color_picker, null)
         val picker = content.findViewById<ColorPickerView>(R.id.color_picker)
         val preview = content.findViewById<View>(R.id.color_preview)
         val hexLabel = content.findViewById<TextView>(R.id.color_hex)
+        val recentRow = content.findViewById<LinearLayout>(R.id.recent_colors)
 
         fun render(color: Int) {
             preview.background = GradientDrawable().apply {
@@ -429,9 +492,32 @@ class MainActivity : Activity() {
             hexLabel.text = getString(R.string.hex_color_format).format(color and 0xFFFFFF)
         }
 
-        picker.color = customTextColor
+        val initial = if (target == ColorTarget.ALL) {
+            customTextColor
+        } else {
+            prefs.getInt(lineColorKey(target), customTextColor)
+        }
+        picker.color = initial
         picker.onColorChanged = ::render
-        render(customTextColor)
+        render(initial)
+
+        val recent = prefs.getRecentTextColors()
+        recentRow.visibility = if (recent.isEmpty()) View.GONE else View.VISIBLE
+        recent.forEach { recentColor ->
+            recentRow.addView(View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(30), dp(20)).apply { marginEnd = dp(8) }
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(6).toFloat()
+                    setColor(recentColor)
+                    setStroke(dp(1), 0x33FFFFFF)
+                }
+                contentDescription = getString(R.string.recent_color_format, recentColor and 0xFFFFFF)
+                setOnClickListener {
+                    picker.color = recentColor
+                    render(recentColor)
+                }
+            })
+        }
 
         AlertDialog.Builder(this)
             .setTitle(R.string.custom_text_color)
@@ -440,9 +526,16 @@ class MainActivity : Activity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.apply) { _, _ ->
                 val color = picker.color
-                customTextColor = color
-                prefs.setCustomTextColor(color)
-                applyOverlayTextColor(auto = false, color = color)
+                prefs.addRecentTextColor(color)
+                if (target == ColorTarget.ALL) {
+                    customTextColor = color
+                    prefs.setCustomTextColor(color)
+                    applyOverlayTextColor(auto = false, color = color)
+                } else {
+                    prefs.setInt(lineColorKey(target), color)
+                    OverlayController.service?.refreshLineColors()
+                    bindColorOptions()
+                }
             }
             .show()
     }

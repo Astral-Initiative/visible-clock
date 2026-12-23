@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The color picker remembers the last four used colors as quick shortcuts.
+- Separate colors for the time, weekday and date lines.
+
 ### Changed
 
 - The custom text color is now picked from a color spectrum instead of a hex field.

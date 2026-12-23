@@ -158,6 +158,13 @@ class MainActivity : Activity() {
             expandedByDefault = false,
         )
         bindCollapsibleSection(
+            R.id.header_clock,
+            R.id.content_clock,
+            R.id.chevron_clock,
+            Prefs.KEY_CLOCK_GROUP_EXPANDED,
+            expandedByDefault = true,
+        )
+        bindCollapsibleSection(
             R.id.header_app_settings,
             R.id.content_app_settings,
             R.id.chevron_app_settings,

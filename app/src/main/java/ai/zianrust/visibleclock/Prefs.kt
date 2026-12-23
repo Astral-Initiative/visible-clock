@@ -157,6 +157,7 @@ class Prefs(context: Context) {
         const val KEY_OVERLAY_EXPANDED = "overlayExpanded"
         const val KEY_APPEARANCE_EXPANDED = "appearanceExpanded"
         const val KEY_LINES_EXPANDED = "linesExpanded"
+        const val KEY_CLOCK_GROUP_EXPANDED = "clockGroupExpanded"
         const val KEY_APP_SETTINGS_EXPANDED = "appSettingsExpanded"
         const val KEY_THEME = "themeMode"
         const val KEY_TEXT_COLOR = "overlayTextColor"

@@ -85,8 +85,8 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:text="@string/about_source"
-                        android:textColorHighlight="@android:color/transparent"
-                        android:textColorLink="?android:attr/colorAccent" />
+                        android:textColor="?android:attr/colorAccent"
+                        android:textColorHighlight="@android:color/transparent" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -164,12 +164,8 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:text="@string/license_unlicense"
-                        android:textColorHighlight="@android:color/transparent"
-                        android:textColorLink="?android:attr/colorAccent" />
-
-                    <TextView
-                        style="@style/AboutText"
-                        android:text="@string/license_summary" />
+                        android:textColor="?android:attr/colorAccent"
+                        android:textColorHighlight="@android:color/transparent" />
 
                     <TextView
                         style="@style/AboutText"

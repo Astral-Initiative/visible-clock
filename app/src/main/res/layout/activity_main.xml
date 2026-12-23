@@ -60,7 +60,7 @@
                     android:layout_height="48dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/about"
-                    android:src="@drawable/ic_settings"
+                    android:src="@drawable/ic_info"
                     android:tint="?android:attr/textColorPrimary" />
             </LinearLayout>
 

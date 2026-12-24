@@ -1,11 +1,14 @@
 # Visible Clock
 
+>> ### Development is complete. There is nothing left to do.
 > **Entirely AI-written project.** The code, fixes, tests, workflow, and documentation
 > in this repository were written by an AI agent. See [Disclaimer](#disclaimer) below.
 
 <div align="left">
    
+<!-- 
 [![Releases](https://github.com/zianrust/visible-clock/actions/workflows/release.yml/badge.svg)](https://github.com/zianrust/visible-clock/actions/workflows/release.yml)
+-->
 
 </div>
 <div align="center">

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2-dev] - 2026-12-24
+
+### Added
+
+- A selection dialog when restoring a backup: choose individual settings to restore while ignoring others, with Select all / Select none and an option to reset settings not present in the backup.
+
+### Changed
+
+- Restoring a backup now clears and rewrites preferences in one transaction, so settings absent from an older backup return to their defaults instead of keeping stale values from the device.
+
+### Fixed
+
+- The logging setting takes effect immediately after a restore instead of waiting for the app or overlay to restart.
+
+### Security
+
+- Pinned the build tooling's Bouncy Castle family to 1.85 to resolve CVE-2026-12860 (GHSA-cggx-vw4r-j93f). This affects only the Gradle build classpath, not the APK.
+
 ## [0.4.1-dev] - 2026-12-24
 
 ### Added

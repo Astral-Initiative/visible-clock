@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-24
+
+First stable release.
+
+### Added
+
+- Overlay clock with Auto / 12-hour / 24-hour format and an optional smaller AM/PM marker; the time, weekday and date lines can be reordered, resized, recolored or hidden individually, and the weekday and date can share one line (`WED 23` or `WED 23 DEC`).
+- Clock size slider (0.5x-2.0x), text alignment (Auto, Left, Center, Right), edge snapping and draggable positioning, plus a Move Mode Quick Settings tile.
+- Info screen with app details, source and license links, libraries and tooling, permissions and a logging toggle; collapsible settings cards and groups with remembered state.
+- Backup and restore of all settings as a JSON file, with a selection dialog to restore individual settings, plus Android cloud backup and device transfer; a Reset to defaults action.
+- Overlay recovery after reboot, app updates and secure apps.
+
+### Changed
+
+- Custom text color is picked from a color spectrum with shortcuts for recently used colors.
+- First launch places the clock on the right edge, vertically centered; the default custom text color is `#10FE06`.
+- `versionCode` increments to `2` for the first stable release (dev releases used `1`).
+
+### Security
+
+- The build tooling's Bouncy Castle family is pinned to 1.85 (CVE-2026-12860 / GHSA-cggx-vw4r-j93f). This affects only the Gradle build classpath, not the APK.
+
 ## [0.4.2-dev] - 2026-12-24
 
 ### Added

@@ -158,13 +158,14 @@ Tapping **AMOLED** again switches between fixed true black and **Auto AMOLED**
 remembered between launches.
 
 **Backup** under **App settings** saves every setting to a JSON file through the
-system file picker, and **Restore** loads one back (the running overlay picks the
-restored settings up, including the clock position). The settings are also included
-in Android's own cloud backup and device transfer.
+system file picker, and **Restore** loads one back with a dialog to choose which
+saved settings to apply (unselected settings stay as they are). The running overlay
+picks the restored settings up, including the clock position. The settings are also
+included in Android's own cloud backup and device transfer.
 
 ### Logging
 
-The app has an **Enable logging** setting (On/Off) on the About screen. It is
+The app has an **Enable logging** setting (On/Off) on the info screen. It is
 enabled by default when the build's `versionName` ends with `-dev` (for example
 `0.1.0-dev`) and is off by default for stable releases. The setting is remembered
 between launches. Logs use the `VisibleClock` tag and can be read with:

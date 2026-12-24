@@ -10,7 +10,7 @@ android {
         applicationId = "ai.zianrust.visibleclock"
         minSdk = 33
         targetSdk = 37
-        val appVersion = "0.4.1-dev"
+        val appVersion = "0.4.2-dev"
         versionCode = 1
         versionName = appVersion
         val isDevBuild = appVersion.contains("-dev")

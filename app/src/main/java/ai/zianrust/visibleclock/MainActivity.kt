@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -18,6 +19,7 @@ import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -36,6 +38,7 @@ class MainActivity : Activity() {
     private var overlayTextColor = Color.BLACK
     private var customTextColor = Prefs.DEFAULT_CUSTOM_TEXT_COLOR
     private var autoTextColor = false
+    private var pendingBackupRaw: String? = null
 
     private val moveModeUiListener: (Boolean, Boolean) -> Unit = { enabled, _ ->
         runOnUiThread { renderActionPair(R.id.move_off, R.id.move_on, enabled) }
@@ -179,6 +182,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.restore_settings).setOnClickListener { requestRestore() }
         findViewById<TextView>(R.id.reset_settings).setOnClickListener { confirmReset() }
         OverlayController.addRunningListener(runningUiListener)
+        savedInstanceState?.getString(KEY_PENDING_BACKUP)?.let(::showRestoreDialog)
     }
 
     private fun bindActionPair(offId: Int, onId: Int, initial: Boolean, onChange: (Boolean) -> Unit) {
@@ -392,19 +396,114 @@ class MainActivity : Activity() {
             REQUEST_RESTORE -> try {
                 val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                     ?: error("Empty file")
-                val restored = prefs.importJson(raw)
-                OverlayController.service?.reloadSettings()
-                Toast.makeText(
-                    this,
-                    resources.getQuantityString(R.plurals.restore_done, restored, restored),
-                    Toast.LENGTH_SHORT,
-                ).show()
-                recreate()
+                showRestoreDialog(raw)
             } catch (t: Throwable) {
                 VisibleClockLog.e("Restore failed", t)
                 Toast.makeText(this, getString(R.string.restore_failed, t.message), Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    /** Lets the user choose which backed-up settings to apply before changing anything. */
+    private fun showRestoreDialog(raw: String) {
+        val entries = try {
+            BackupCodec.parse(raw)
+        } catch (t: Throwable) {
+            VisibleClockLog.e("Restore failed", t)
+            Toast.makeText(this, getString(R.string.restore_failed, t.message), Toast.LENGTH_LONG).show()
+            pendingBackupRaw = null
+            return
+        }
+        if (entries.isEmpty()) {
+            Toast.makeText(this, R.string.restore_empty, Toast.LENGTH_LONG).show()
+            pendingBackupRaw = null
+            return
+        }
+        pendingBackupRaw = raw
+
+        val content = layoutInflater.inflate(R.layout.dialog_restore, null)
+        val options = content.findViewById<LinearLayout>(R.id.restore_options)
+        val resetMissing = CheckBox(this).apply {
+            text = getString(R.string.restore_reset_missing)
+            isChecked = true
+        }
+        options.addView(resetMissing)
+
+        val checkBoxes = mutableListOf<CheckBox>()
+        var currentGroup: BackupCodec.Group? = null
+        entries.forEach { entry ->
+            if (entry.group != currentGroup) {
+                currentGroup = entry.group
+                val padding = dp(14)
+                options.addView(TextView(this).apply {
+                    text = getString(entry.group.titleRes)
+                    textSize = 13f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(themeColor(android.R.attr.colorAccent))
+                    setPadding(0, padding, 0, dp(4))
+                })
+            }
+            options.addView(CheckBox(this).apply {
+                text = entry.labelRes?.let(::getString) ?: entry.fallbackLabel
+                isChecked = true
+                tag = entry.key
+                checkBoxes += this
+            })
+        }
+
+        fun allSelected(): Boolean = checkBoxes.all { it.isChecked }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.restore_select_title)
+            .setMessage(R.string.restore_select_message)
+            .setView(content)
+            .setNegativeButton(R.string.cancel) { _, _ -> pendingBackupRaw = null }
+            .setNeutralButton(R.string.restore_select_none, null)
+            .setPositiveButton(R.string.restore_selected, null)
+            .setOnCancelListener { pendingBackupRaw = null }
+            .create()
+        dialog.setOnShowListener {
+            fun updateToggle() {
+                val selectAll = !allSelected()
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setText(
+                    if (selectAll) R.string.restore_select_all else R.string.restore_select_none,
+                )
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val selectAll = !allSelected()
+                checkBoxes.forEach { it.isChecked = selectAll }
+                updateToggle()
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val selected = checkBoxes.filter { it.isChecked }.map { it.tag as String }.toSet()
+                pendingBackupRaw = null
+                dialog.dismiss()
+                applyRestore(entries, selected, resetMissing.isChecked)
+            }
+            updateToggle()
+        }
+        dialog.show()
+    }
+
+    private fun applyRestore(
+        entries: List<BackupCodec.Entry>,
+        selectedKeys: Set<String>,
+        resetMissing: Boolean,
+    ) {
+        pendingBackupRaw = null
+        val restored = prefs.applyBackup(entries, selectedKeys, resetMissing)
+        VisibleClockLog.configure(
+            prefs.getBoolean(Prefs.KEY_LOGGING, BuildConfig.DEV_LOGGING_DEFAULT),
+        )
+        // A running overlay must still survive a reboot after restoring a backup.
+        if (OverlayController.service != null) prefs.setBoolean(Prefs.KEY_WAS_RUNNING, true)
+        OverlayController.service?.reloadSettings()
+        Toast.makeText(
+            this,
+            resources.getQuantityString(R.plurals.restore_done, restored, restored),
+            Toast.LENGTH_SHORT,
+        ).show()
+        recreate()
     }
 
     /**
@@ -887,6 +986,7 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
         // A theme change recreates the activity; keep the settings scroll position.
         outState.putInt(KEY_SCROLL_Y, findViewById<ScrollView>(R.id.settings_scroll).scrollY)
+        pendingBackupRaw?.let { outState.putString(KEY_PENDING_BACKUP, it) }
     }
 
     override fun onDestroy() {
@@ -900,6 +1000,7 @@ class MainActivity : Activity() {
         private const val REQUEST_BACKUP = 2
         private const val REQUEST_RESTORE = 3
         private const val KEY_SCROLL_Y = "settingsScrollY"
+        private const val KEY_PENDING_BACKUP = "pendingBackup"
 
         private const val THEME_AUTO = AppTheme.AUTO
         private const val THEME_AMOLED = AppTheme.AMOLED

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
-import org.json.JSONObject
 
 class Prefs(context: Context) {
 
@@ -47,35 +46,38 @@ class Prefs(context: Context) {
                 .coerceIn(OverlayService.MIN_SCALE, OverlayService.MAX_SCALE)
 
     /** All settings as JSON, for the backup action. */
-    fun exportJson(): String {
-        val json = JSONObject()
-        sp.all.forEach { (key, value) ->
-            when (value) {
-                is Boolean, is Int, is Float, is String, is Long -> json.put(key, value)
-                else -> Unit
-            }
-        }
-        return json.toString(2)
+    fun exportJson(): String = BackupCodec.format(sp.all)
+
+    /** Applies a whole backup made by [exportJson]; returns how many settings were restored. */
+    fun importJson(raw: String): Int {
+        val entries = BackupCodec.parse(raw)
+        return applyBackup(entries, entries.map { it.key }.toSet(), resetMissing = true)
     }
 
-    /** Applies a backup made by [exportJson]; returns how many settings were restored. */
-    fun importJson(raw: String): Int {
-        val json = JSONObject(raw)
-        val editor = sp.edit()
-        var restored = 0
-        json.keys().forEach { key ->
-            when (val value = json.get(key)) {
+    /**
+     * Replaces all stored settings in one transaction: keys in [selectedKeys]
+     * take the value from the backup, other backup keys keep their current
+     * device value, and keys absent from the backup are dropped when
+     * [resetMissing] is true. Returns how many settings were restored.
+     */
+    fun applyBackup(
+        entries: List<BackupCodec.Entry>,
+        selectedKeys: Set<String>,
+        resetMissing: Boolean,
+    ): Int {
+        val next = BackupCodec.merge(sp.all, entries, selectedKeys, resetMissing)
+        val editor = sp.edit().clear()
+        next.forEach { (key, value) ->
+            when (value) {
                 is Boolean -> editor.putBoolean(key, value)
                 is Int -> editor.putInt(key, value)
-                is Double -> editor.putFloat(key, value.toFloat())
+                is Float -> editor.putFloat(key, value)
                 is String -> editor.putString(key, value)
                 is Long -> editor.putLong(key, value)
-                else -> return@forEach
             }
-            restored++
         }
         editor.apply()
-        return restored
+        return next.count { it.key in selectedKeys }
     }
 
     fun setInt(key: String, value: Int) {

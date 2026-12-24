@@ -127,6 +127,27 @@
         <item quantity="other">Restored %1$d settings</item>
     </plurals>
     <string name="restore_failed">Restore failed: %1$s</string>
+    <string name="restore_select_title">Restore settings</string>
+    <string name="restore_select_message">Choose which saved settings to restore. Unselected settings stay as they are on this device.</string>
+    <string name="restore_reset_missing">Reset settings not in this backup</string>
+    <string name="restore_select_none">Select none</string>
+    <string name="restore_select_all">Select all</string>
+    <string name="restore_selected">Restore selected</string>
+    <string name="restore_empty">This backup contains no supported settings.</string>
+
+    <!-- Restore dialog groups and item labels -->
+    <string name="restore_group_overlay">Overlay and boot</string>
+    <string name="restore_group_theme">Theme and colors</string>
+    <string name="restore_group_lines">Clock lines</string>
+    <string name="restore_group_size">Size and position</string>
+    <string name="restore_group_screen">Settings screen</string>
+    <string name="restore_group_other">Other saved settings</string>
+    <string name="restore_item_overlay_running">Overlay running state</string>
+    <string name="restore_item_legacy_white_text">Legacy white text</string>
+    <string name="restore_item_pos_x">Horizontal position</string>
+    <string name="restore_item_pos_y">Vertical position</string>
+    <string name="restore_item_legacy_width">Legacy clock width</string>
+    <string name="restore_item_legacy_height">Legacy clock height</string>
 
     <!-- Developer -->
     <string name="enable_logging">Enable logging</string>
